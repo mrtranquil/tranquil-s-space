@@ -1,0 +1,545 @@
+{%load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Tranquil's Space</title>
+  <link rel="stylesheet" type="text/css" href="{% static 'bootstrap/css/bootstrap.min.css' %}"/>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --bg:        #F0F7FF;
+      --white:     #FFFFFF;
+      --border:    #C7DFF7;
+      --border-s:  #E2EFFD;
+      --primary:   #2563EB;
+      --text:      #0F2444;
+      --text-mid:  #3D608A;
+      --text-dim:  #7BA4C4;
+      --shadow-sm: 0 2px 14px rgba(37,99,235,0.07);
+      --shadow-md: 0 8px 40px rgba(37,99,235,0.13);
+      --radius:    20px;
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* subtle grid */
+    body::before {
+      content:''; position:fixed; inset:0;
+      background-image:
+        linear-gradient(#E2EFFD 1px, transparent 1px),
+        linear-gradient(90deg, #E2EFFD 1px, transparent 1px);
+      background-size: 40px 40px;
+      pointer-events:none; z-index:0; opacity:0.55;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position:sticky; top:0; z-index:200;
+      background:rgba(255,255,255,0.88);
+      backdrop-filter:blur(20px);
+      border-bottom:1.5px solid var(--border);
+      height:66px;
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 2.5rem;
+      box-shadow:0 1px 16px rgba(37,99,235,0.06);
+    }
+
+    .brand {
+      display:flex; align-items:center; gap:10px;
+      font-size:1.2rem; font-weight:800; color:var(--text);
+      letter-spacing:-0.4px; text-decoration:none;
+    }
+    .brand-icon {
+      width:36px; height:36px; border-radius:10px;
+      background:linear-gradient(135deg,#2563EB,#38BDF8);
+      display:flex; align-items:center; justify-content:center;
+      color:#fff; font-size:1rem;
+    }
+    .brand em { color:var(--primary); font-style:normal; }
+
+    .nav-right { display:flex; align-items:center; gap:10px; }
+    .nav-greet { font-size:0.82rem; font-weight:600; color:var(--text-mid); }
+    .nav-date  {
+      font-size:0.8rem; font-weight:600; color:var(--text-dim);
+      background:#EFF6FF; border:1px solid var(--border);
+      padding:5px 14px; border-radius:20px;
+    }
+
+    /* ── PAGE WRAPPER ── */
+    .page {
+      position:relative; z-index:1;
+      max-width:860px; margin:0 auto;
+      padding:2.8rem 2rem 4rem;
+    }
+
+    /* ── HERO ── */
+    .hero { margin-bottom:2.2rem; }
+    .hero-eyebrow {
+      display:inline-flex; align-items:center; gap:7px;
+      font-size:0.7rem; font-weight:800; letter-spacing:1.5px;
+      text-transform:uppercase; color:var(--primary);
+      background:#DBEAFE; border:1px solid rgba(37,99,235,0.22);
+      padding:4px 13px; border-radius:20px; margin-bottom:0.9rem;
+    }
+    .hero h1 {
+      font-size:clamp(1.7rem,3vw,2.4rem);
+      font-weight:800; line-height:1.15; letter-spacing:-0.5px;
+      color:var(--text); margin-bottom:0.5rem;
+    }
+    .hero h1 span {
+      background:linear-gradient(130deg,#2563EB,#38BDF8);
+      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+      background-clip:text;
+    }
+    .hero-sub { font-size:0.93rem; color:var(--text-mid); line-height:1.65; max-width:480px; }
+
+    /* ── SECTION LABEL ── */
+    .section-label {
+      display:flex; align-items:center; gap:8px;
+      font-size:0.7rem; font-weight:800; letter-spacing:1.4px;
+      text-transform:uppercase; color:var(--text-dim);
+      margin-bottom:1rem;
+    }
+    .section-label::after {
+      content:''; flex:1; height:1.5px;
+      background:var(--border); border-radius:2px;
+    }
+
+    /* ── ACCORDION LIST ── */
+    .accordion-list {
+      display:flex; flex-direction:column; gap:10px;
+    }
+
+    /* ── ACCORDION ITEM ── */
+    .acc-item {
+      background:var(--white);
+      border:1.5px solid var(--border);
+      border-radius:var(--radius);
+      overflow:hidden;
+      box-shadow:var(--shadow-sm);
+      transition:box-shadow 0.25s, border-color 0.25s;
+    }
+
+    .acc-item.open {
+      box-shadow:var(--shadow-md);
+    }
+
+    /* Left accent bar */
+    .acc-item::before {
+      content:''; display:block;
+      height:3px; width:100%;
+      transition:opacity 0.2s;
+      opacity:0;
+    }
+    .acc-item.open::before { opacity:1; }
+
+    .acc-item.c-blue  { border-color:#BFDBFE; }
+    .acc-item.c-blue.open  { border-color:#3B82F6; }
+    .acc-item.c-blue::before  { background:linear-gradient(90deg,#2563EB,#60A5FA); }
+
+    .acc-item.c-teal  { border-color:#99F6E4; }
+    .acc-item.c-teal.open  { border-color:#14B8A6; }
+    .acc-item.c-teal::before  { background:linear-gradient(90deg,#0F766E,#2DD4BF); }
+
+    .acc-item.c-amber { border-color:#FDE68A; }
+    .acc-item.c-amber.open { border-color:#F59E0B; }
+    .acc-item.c-amber::before { background:linear-gradient(90deg,#D97706,#FCD34D); }
+
+    .acc-item.c-violet{ border-color:#DDD6FE; }
+    .acc-item.c-violet.open { border-color:#8B5CF6; }
+    .acc-item.c-violet::before{ background:linear-gradient(90deg,#7C3AED,#C084FC); }
+
+    .acc-item.c-sky   { border-color:#BAE6FD; }
+    .acc-item.c-sky.open   { border-color:#0EA5E9; }
+    .acc-item.c-sky::before   { background:linear-gradient(90deg,#0369A1,#38BDF8); }
+
+    /* ── HEADER ROW (always visible) ── */
+    .acc-header {
+      display:flex; align-items:center; gap:1.2rem;
+      padding:1.2rem 1.6rem;
+      cursor:pointer;
+      user-select:none;
+      transition:background 0.15s;
+    }
+    .acc-header:hover { background:rgba(37,99,235,0.025); }
+
+    .acc-icon {
+      width:48px; height:48px; border-radius:14px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1.4rem; flex-shrink:0;
+      transition:transform 0.2s;
+    }
+    .acc-item.open .acc-icon { transform:scale(1.08); }
+
+    /* icon colours */
+    .c-blue  .acc-icon { background:#EFF6FF; color:#2563EB; }
+    .c-teal  .acc-icon { background:#F0FDFA; color:#0F766E; }
+    .c-amber .acc-icon { background:#FFFBEB; color:#D97706; }
+    .c-violet.acc-icon { background:#F5F3FF; color:#7C3AED; }
+    .c-sky   .acc-icon { background:#F0F9FF; color:#0369A1; }
+    .c-violet .acc-icon { background:#F5F3FF; color:#7C3AED; }
+
+    .acc-header-text { flex:1; }
+    .acc-title {
+      font-size:1.05rem; font-weight:800;
+      color:var(--text); line-height:1;
+      margin-bottom:3px;
+    }
+    .acc-subtitle {
+      font-size:0.82rem; color:var(--text-dim);
+      font-weight:500;
+    }
+
+    .acc-header-right {
+      display:flex; align-items:center; gap:12px; flex-shrink:0;
+    }
+
+    .acc-badge {
+      font-size:0.68rem; font-weight:800;
+      letter-spacing:0.5px; text-transform:uppercase;
+      padding:4px 12px; border-radius:20px;
+    }
+    .c-blue   .acc-badge { background:#DBEAFE; color:#1D4ED8; }
+    .c-teal   .acc-badge { background:#CCFBF1; color:#0F766E; }
+    .c-amber  .acc-badge { background:#FEF3C7; color:#B45309; }
+    .c-violet .acc-badge { background:#EDE9FE; color:#6D28D9; }
+    .c-sky    .acc-badge { background:#E0F2FE; color:#0369A1; }
+
+    .acc-chevron {
+      width:32px; height:32px; border-radius:8px;
+      background:var(--bg); border:1px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      color:var(--text-dim); font-size:0.9rem;
+      transition:transform 0.3s, background 0.2s;
+    }
+    .acc-item.open .acc-chevron {
+      transform:rotate(180deg);
+    }
+
+    /* ── BODY (collapsible) ── */
+    .acc-body {
+      max-height:0; overflow:hidden;
+      transition:max-height 0.38s cubic-bezier(0.4,0,0.2,1),
+                 opacity 0.25s ease,
+                 padding 0.25s ease;
+      opacity:0;
+    }
+    .acc-item.open .acc-body {
+      max-height:600px;
+      opacity:1;
+    }
+
+    .acc-body-inner {
+      padding:0 1.6rem 1.6rem;
+      border-top:1px solid var(--border-s);
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:1.5rem;
+      align-items:end;
+    }
+
+    .acc-desc {
+      font-size:0.9rem; color:var(--text-mid);
+      line-height:1.7; margin-bottom:1.1rem;
+    }
+
+    .acc-features {
+      list-style:none;
+      display:flex; flex-direction:column; gap:7px;
+    }
+    .acc-features li {
+      display:flex; align-items:center; gap:9px;
+      font-size:0.85rem; color:var(--text-mid);
+    }
+    .acc-features li .dot {
+      width:7px; height:7px; border-radius:50%; flex-shrink:0;
+    }
+    .c-blue   .acc-features li .dot { background:#2563EB; }
+    .c-teal   .acc-features li .dot { background:#0F766E; }
+    .c-amber  .acc-features li .dot { background:#D97706; }
+    .c-violet .acc-features li .dot { background:#7C3AED; }
+    .c-sky    .acc-features li .dot { background:#0369A1; }
+
+    /* right side of body */
+    .acc-body-right {
+      display:flex; flex-direction:column;
+      align-items:flex-end; gap:10px;
+    }
+
+    .acc-open-btn {
+      display:inline-flex; align-items:center; gap:8px;
+      padding:11px 26px; border-radius:11px;
+      font-family:'Outfit',sans-serif;
+      font-size:0.9rem; font-weight:700;
+      text-decoration:none; white-space:nowrap;
+      transition:all 0.18s;
+      border:none; cursor:pointer;
+    }
+
+    .c-blue   .acc-open-btn { background:#2563EB; color:#fff; box-shadow:0 4px 18px rgba(37,99,235,0.28); }
+    .c-teal   .acc-open-btn { background:#0F766E; color:#fff; box-shadow:0 4px 18px rgba(15,118,110,0.25); }
+    .c-amber  .acc-open-btn { background:#D97706; color:#fff; box-shadow:0 4px 18px rgba(217,119,6,0.25); }
+    .c-violet .acc-open-btn { background:#7C3AED; color:#fff; box-shadow:0 4px 18px rgba(124,58,237,0.25); }
+    .c-sky    .acc-open-btn { background:#0369A1; color:#fff; box-shadow:0 4px 18px rgba(3,105,161,0.22); }
+
+    .acc-open-btn:hover { opacity:0.88; transform:translateY(-2px); }
+
+    .acc-shortcut {
+      font-size:0.7rem; font-weight:700;
+      color:var(--text-dim); font-family:monospace;
+      background:var(--bg); border:1px solid var(--border);
+      padding:4px 10px; border-radius:6px;
+      letter-spacing:0.5px;
+    }
+
+    /* ── FOOTER ── */
+    footer {
+      position:relative; z-index:1;
+      border-top:1.5px solid var(--border);
+      padding:1.3rem 2rem;
+      text-align:center;
+      font-size:0.8rem; color:var(--text-dim);
+      background:rgba(255,255,255,0.6);
+      backdrop-filter:blur(10px);
+    }
+    footer span { color:var(--primary); font-weight:700; }
+
+    /* ── RESPONSIVE ── */
+    @media(max-width:620px){
+      nav { padding:0 1rem; }
+      .page { padding:1.8rem 1rem 3rem; }
+      .acc-body-inner { grid-template-columns:1fr; }
+      .acc-body-right { align-items:flex-start; flex-direction:row; flex-wrap:wrap; }
+      .acc-header { padding:1rem 1.1rem; gap:0.9rem; }
+      .acc-header-right { gap:8px; }
+    }
+
+    /* entry animation */
+    .acc-item {
+      animation: slideIn 0.35s ease both;
+    }
+    .acc-item:nth-child(1){ animation-delay:.04s; }
+    .acc-item:nth-child(2){ animation-delay:.09s; }
+    .acc-item:nth-child(3){ animation-delay:.14s; }
+    .acc-item:nth-child(4){ animation-delay:.19s; }
+    .acc-item:nth-child(5){ animation-delay:.24s; }
+
+    @keyframes slideIn {
+      from { opacity:0; transform:translateY(16px); }
+      to   { opacity:1; transform:translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="brand" href="#">
+    <div class="brand-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
+     <em>Tranquil's</em> Space
+  </a>
+  <div class="nav-right">
+    <span class="nav-greet" id="greet"></span>
+    <span class="nav-date"  id="navDate"></span>
+  </div>
+</nav>
+
+<div class="page">
+
+  <!-- HERO -->
+
+  <!-- SECTION LABEL -->
+  <div class="section-label">
+    <i class="bi bi-grid-1x2-fill"></i> All Features
+  </div>
+
+  <!-- ACCORDION LIST -->
+  <div class="accordion-list" id="accList">
+
+    <!-- 1. TO-DO -->
+    <div class="acc-item  c-blue" data-index="0">
+      <div class="acc-header" onclick="toggle(0)">
+        <div class="acc-icon"><i class="bi bi-check2-square"></i></div>
+        <div class="acc-header-text">
+          <div class="acc-title">To-Do List</div>
+          <div class="acc-subtitle">Manage your daily tasks</div>
+        </div>
+        <div class="acc-header-right">
+          <span class="acc-badge">Daily</span>
+          <div class="acc-chevron"><i class="bi bi-chevron-down"></i></div>
+        </div>
+      </div>
+      <div class="acc-body">
+        <div class="d-flex justify-content-between px-5  py-3 align-items-center">
+            <a class="acc-badge text-decoration-none p-2 px-4 " href="{%url 'todo:home'%}">
+              Open <i class="bi bi-arrow-right"></i>
+            </a>
+            <span class="acc-shortcut">Alt + T</span>
+          </div>
+      </div>
+    </div>
+
+    <!-- 2. REVISION -->
+    <div class="acc-item c-teal" data-index="1">
+      <div class="acc-header" onclick="toggle(1)">
+        <div class="acc-icon"><i class="bi bi-arrow-repeat"></i></div>
+        <div class="acc-header-text">
+          <div class="acc-title">Revision</div>
+          <div class="acc-subtitle">Track what you're studying</div>
+        </div>
+        <div class="acc-header-right">
+          <span class="acc-badge">Study</span>
+          <div class="acc-chevron"><i class="bi bi-chevron-down"></i></div>
+        </div>
+      </div>
+      <div class="acc-body">
+        <div class="d-flex justify-content-between px-5  py-3 align-items-center">
+            <a class="acc-badge text-decoration-none p-2 px-4 " href="">
+              Open <i class="bi bi-arrow-right"></i>
+            </a>
+            <span class="acc-shortcut">Alt + R
+            </span>
+          </div>
+      </div>
+      
+    </div>
+
+    <!-- 3. ACTIVITY HEATMAP -->
+    <div class="acc-item c-amber" data-index="2">
+      <div class="acc-header" onclick="toggle(2)">
+        <div class="acc-icon"><i class="bi bi-calendar3"></i></div>
+        <div class="acc-header-text">
+          <div class="acc-title">Activity Heatmap</div>
+          <div class="acc-subtitle">See your full-year study history</div>
+        </div>
+        <div class="acc-header-right">
+          <span class="acc-badge">Tracking</span>
+          <div class="acc-chevron"><i class="bi bi-chevron-down"></i></div>
+        </div>
+      </div>
+      <div class="acc-body">
+        <div class="d-flex justify-content-between px-5  py-3 align-items-center">
+            <a class="acc-badge text-decoration-none p-2 px-4 " href="">
+              Open <i class="bi bi-arrow-right"></i>
+            </a>
+            <span class="acc-shortcut">Alt + A</span>
+          </div>
+      </div>
+    </div>
+
+    <!-- 4. BOOKS STATUS -->
+    <div class="acc-item c-violet" data-index="3">
+      <div class="acc-header" onclick="toggle(3)">
+        <div class="acc-icon"><i class="bi bi-book-half"></i></div>
+        <div class="acc-header-text">
+          <div class="acc-title">Books Status</div>
+          <div class="acc-subtitle">Organise your reading list</div>
+        </div>
+        <div class="acc-header-right">
+          <span class="acc-badge">Reading</span>
+          <div class="acc-chevron"><i class="bi bi-chevron-down"></i></div>
+        </div>
+      </div>
+      <div class="acc-body">
+        <div class="d-flex justify-content-between px-5  py-3 align-items-center">
+            <a class="acc-badge text-decoration-none p-2 px-4 " href="{}">
+              Open <i class="bi bi-arrow-right"></i>
+            </a>
+            <span class="acc-shortcut">Alt + B</span>
+          </div>
+      </div>
+    </div>
+
+    <!-- 5. PRODUCTIVITY -->
+    <div class="acc-item c-sky" data-index="4">
+      <div class="acc-header" onclick="toggle(4)">
+        <div class="acc-icon"><i class="bi bi-graph-up-arrow"></i></div>
+        <div class="acc-header-text">
+          <div class="acc-title">Productivity</div>
+          <div class="acc-subtitle">Your combined study overview</div>
+        </div>
+        <div class="acc-header-right">
+          <span class="acc-badge">Overview</span>
+          <div class="acc-chevron"><i class="bi bi-chevron-down"></i></div>
+        </div>
+      </div>
+      <div class="acc-body">
+        <div class="d-flex justify-content-between px-5  py-3 align-items-center">
+            <a class="acc-badge text-decoration-none p-2 px-4 " href="">
+              Open <i class="bi bi-arrow-right"></i>
+            </a>
+            <span class="acc-shortcut">Alt + P</span>
+          </div>
+      </div>
+    </div>
+
+  </div><!-- /accordion-list -->
+</div><!-- /page -->
+
+<footer>
+  <span>Tranquil's Space</span> · Personal Study Dashboard · All data saved locally
+</footer>
+
+<script>
+  // ── GREETING & DATE ──
+  const now = new Date();
+  const h = now.getHours();
+  const greets = ['Good night 🌙','Good morning 👋','Good afternoon ☀️','Good evening 🌆'];
+  document.getElementById('greet').textContent = greets[h<5?0:h<12?1:h<17?2:3];
+  document.getElementById('navDate').textContent =
+    now.toLocaleDateString('en-IN',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+  // ── ACCORDION ──
+  let openIndex = null;
+
+  function toggle(idx) {
+    const items = document.querySelectorAll('.acc-item');
+
+    // close currently open
+    if (openIndex !== null && openIndex !== idx) {
+      items[openIndex].classList.remove('open');
+    }
+
+    const item = items[idx];
+    const isOpen = item.classList.contains('open');
+
+    if (isOpen) {
+      item.classList.remove('open');
+      openIndex = null;
+    } else {
+      item.classList.add('open');
+      openIndex = idx;
+
+      // smooth scroll so the card is in view
+      setTimeout(() => {
+        item.scrollIntoView({ behavior:'smooth', block:'nearest' });
+      }, 80);
+    }
+  }
+
+  // ── KEYBOARD SHORTCUTS ──
+  document.addEventListener('keydown', e => {
+    if (!e.altKey) return;
+    const urls = {
+      't': "",
+      'r': "",
+      'a': "",
+      'b': "",
+      'p': "",
+    };
+    if (urls[e.key]) window.location.href = urls[e.key];
+  });
+</script>
+</body>
+</html>

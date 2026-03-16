@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Study</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <style>
+    :root {
+      --primary: #2563EB;
+      --primary-soft: #DBEAFE;
+      --bg: #F4F8FF;
+      --white: #FFFFFF;
+      --border: #D1E4F6;
+      --text: #1A3050;
+      --text-mid: #4A6B8A;
+      --text-light: #8AABCC;
+      --shadow: 0 2px 20px rgba(37,99,235,0.07);
+      --radius: 20px;
+      --h0: #EEF4FF;
+      --h1: #BFDBFE;
+      --h2: #60A5FA;
+      --h3: #2563EB;
+      --h4: #1E3A8A;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Outfit', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    nav {
+      background: var(--white);
+      border-bottom: 1.5px solid var(--border);
+      height: 64px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 2rem;
+      position: sticky; top: 0; z-index: 50;
+      box-shadow: 0 1px 12px rgba(37,99,235,0.06);
+    }
+    .brand { font-size: 1.35rem; font-weight: 800; color: var(--primary); letter-spacing: -0.5px; }
+    .brand em { color: #38BDF8; font-style: normal; }
+    .nav-back {
+      display: flex; align-items: center; gap: 6px;
+      font-size: 0.85rem; font-weight: 700; color: var(--text-mid);
+      text-decoration: none; background: var(--bg);
+      padding: 7px 14px; border-radius: 20px; border: 1px solid var(--border);
+      transition: color 0.15s, border-color 0.15s;
+    }
+    .nav-back:hover { color: var(--primary); border-color: var(--primary); }
+
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 2rem 2rem 3rem; }
+
+    .page-header { margin-bottom: 1.8rem; }
+    .page-header h1 { font-size: 1.75rem; font-weight: 800; }
+    .page-header p { color: var(--text-mid); font-size: 0.93rem; margin-top: 4px; }
+
+    .year-row { display: flex; gap: 10px; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .year-btn {
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: 12px; padding: 7px 20px;
+      font-family: 'Outfit', sans-serif; font-size: 0.92rem; font-weight: 700;
+      color: var(--text-mid); cursor: pointer; transition: all 0.15s;
+    }
+    .year-btn.active, .year-btn:hover { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .stats-row { display: flex; gap: 1rem; margin-bottom: 1.8rem; flex-wrap: wrap; }
+    .stat-box {
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: 14px; padding: 14px 20px; flex: 1; min-width: 120px;
+      box-shadow: var(--shadow);
+    }
+    .stat-box .val { font-size: 1.8rem; font-weight: 800; color: var(--primary); line-height: 1; }
+    .stat-box .lbl { font-size: 0.78rem; color: var(--text-light); font-weight: 600; margin-top: 3px; }
+
+    /* HEATMAP CARD */
+    .heatmap-card {
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 1.8rem 2rem; overflow-x: auto;
+    }
+
+    /* outer flex: dow labels + grid */
+    .hm-outer {
+      display: flex;
+      align-items: flex-start;
+      gap: 0;
+    }
+
+    /* day-of-week column */
+    .hm-dow-col {
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      width: 30px;
+      padding-top: 24px; /* push down past month-label row */
+      margin-right: 4px;
+    }
+    .hm-dow-row {
+      height: 14px;
+      margin-bottom: 2px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--text-light);
+      line-height: 14px;
+      text-align: right;
+      padding-right: 2px;
+    }
+
+    /* right side: month labels + week columns */
+    .hm-right-col {
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* month labels row */
+    .hm-month-row {
+      display: flex;
+      height: 20px;
+      margin-bottom: 4px;
+      position: relative;
+      /* width set by JS */
+    }
+    .hm-mo-lbl {
+      position: absolute;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text-light);
+      white-space: nowrap;
+    }
+
+    /* week columns container */
+    .hm-weeks-row {
+      display: flex;
+      gap: 3px;
+    }
+
+    /* one week column: 7 cells */
+    .hm-week-col {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      flex-shrink: 0;
+    }
+
+    /* individual day cell */
+    .hm-cell {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      background: var(--h0);
+      flex-shrink: 0;
+    }
+    .hm-cell.pad    { background: transparent; }
+    .hm-cell.future { background: transparent; }
+    .hm-cell.l1 { background: var(--h1); cursor: pointer; }
+    .hm-cell.l2 { background: var(--h2); cursor: pointer; }
+    .hm-cell.l3 { background: var(--h3); cursor: pointer; }
+    .hm-cell.l4 { background: var(--h4); cursor: pointer; }
+    .hm-cell.l1:hover,.hm-cell.l2:hover,.hm-cell.l3:hover,.hm-cell.l4:hover,
+    .hm-cell.empty:hover { transform: scale(1.45); position: relative; z-index: 5; }
+    .hm-cell.empty { cursor: pointer; }
+    .hm-cell.today { outline: 2px solid var(--primary); outline-offset: 1px; }
+
+    /* legend */
+    .legend {
+      display: flex; align-items: center; gap: 6px;
+      margin-top: 12px; justify-content: flex-end;
+    }
+    .legend-lbl { font-size: 0.74rem; color: var(--text-light); font-weight: 600; }
+    .legend-cell { width: 14px; height: 14px; border-radius: 3px; }
+
+    /* tooltip */
+    #tooltip {
+      position: fixed;
+      background: #1A3050; color: #fff;
+      font-size: 0.78rem; font-weight: 600;
+      padding: 6px 12px; border-radius: 8px;
+      pointer-events: none; z-index: 9999;
+      white-space: nowrap; display: none;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.25);
+    }
+
+    /* month breakdown */
+    .month-card {
+      background: var(--white); border: 1.5px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      padding: 1.5rem 1.8rem; margin-top: 1.5rem;
+    }
+    .month-card h3 { font-size: 1rem; font-weight: 700; margin-bottom: 1rem; }
+    .month-bars { display: flex; flex-direction: column; gap: 10px; }
+    .mb-row { display: flex; align-items: center; gap: 10px; }
+    .mb-name { width: 30px; font-size: 0.78rem; font-weight: 700; color: var(--text-mid); flex-shrink: 0; }
+    .mb-days { width: 28px; font-size: 0.72rem; color: var(--text-light); flex-shrink: 0; text-align: right; }
+    .mb-bg { flex: 1; height: 10px; background: var(--bg); border-radius: 20px; overflow: hidden; border: 1px solid var(--border); }
+    .mb-fill { height: 100%; border-radius: 20px; background: linear-gradient(90deg,#93C5FD,#1D4ED8); transition: width .5s ease; }
+    .mb-val { font-size: 0.76rem; font-weight: 700; color: var(--text-light); width: 38px; text-align: right; flex-shrink: 0; }
+
+    @media(max-width:600px){
+      nav{padding:0 1rem;}
+      .wrap{padding:1.2rem 1rem 2rem;}
+      .stat-box .val{font-size:1.4rem;}
+    }
+  </style>
+</head>
+<body>
+<div id="tooltip"></div>
+
+<nav>
+  <div class="brand">My<em>Study</em></div>
+  <a class="nav-back" href="index.html"><i class="bi bi-arrow-left"></i> Dashboard</a>
+</nav>
+
+<div class="wrap">
+  <div class="page-header">
+    <h1>📅 Study Activity</h1>
+    <p>Every day you study shows up here — darker means more progress made.</p>
+  </div>
+
+  <div class="year-row" id="yearRow"></div>
+
+  <div class="stats-row">
+    <div class="stat-box"><div class="val" id="sActive">0</div><div class="lbl">Active Days</div></div>
+    <div class="stat-box"><div class="val" id="sStreak">0</div><div class="lbl">Current Streak 🔥</div></div>
+    <div class="stat-box"><div class="val" id="sBest">0</div><div class="lbl">Best Streak 🏆</div></div>
+    <div class="stat-box"><div class="val" id="sAvg">0%</div><div class="lbl">Avg Completion</div></div>
+  </div>
+
+  <div class="heatmap-card">
+    <div class="hm-outer">
+
+      <!-- Day-of-week labels (Sun→Sat, 7 rows) -->
+      <div class="hm-dow-col">
+        <div class="hm-dow-row"></div>    <!-- Sun silent -->
+        <div class="hm-dow-row">Mon</div>
+        <div class="hm-dow-row"></div>    <!-- Tue silent -->
+        <div class="hm-dow-row">Wed</div>
+        <div class="hm-dow-row"></div>    <!-- Thu silent -->
+        <div class="hm-dow-row">Fri</div>
+        <div class="hm-dow-row"></div>    <!-- Sat silent -->
+      </div>
+
+      <!-- Month labels + week grid -->
+      <div class="hm-right-col">
+        <div class="hm-month-row" id="moRow"></div>
+        <div class="hm-weeks-row" id="weeksRow"></div>
+      </div>
+
+    </div>
+
+    <div class="legend">
+      <span class="legend-lbl">Less</span>
+      <div class="legend-cell" style="background:var(--h0);border:1px solid var(--border)"></div>
+      <div class="legend-cell" style="background:var(--h1)"></div>
+      <div class="legend-cell" style="background:var(--h2)"></div>
+      <div class="legend-cell" style="background:var(--h3)"></div>
+      <div class="legend-cell" style="background:var(--h4)"></div>
+      <span class="legend-lbl">More</span>
+    </div>
+  </div>
+
+  <div class="month-card">
+    <h3>Monthly Breakdown — <span id="moYear"></span></h3>
+    <div class="month-bars" id="moBars"></div>
+  </div>
+</div>
+
+<script>
+const MO = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const CELL_W = 14, GAP = 3, STEP = CELL_W + GAP;
+
+let heatData = {};
+try { heatData = JSON.parse(localStorage.getItem('heatmap')) || {}; } catch{}
+
+const today = new Date(); today.setHours(0,0,0,0);
+const todayISO = fmt(today);
+let year = today.getFullYear();
+
+function fmt(d) {
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function lv(pct) {
+  if(!pct||pct===0) return 0;
+  if(pct<=25) return 1;
+  if(pct<=50) return 2;
+  if(pct<=75) return 3;
+  return 4;
+}
+
+// ── YEAR BUTTONS ──
+function buildYears() {
+  const el = document.getElementById('yearRow');
+  el.innerHTML = '';
+  const yrs = new Set([today.getFullYear()]);
+  Object.keys(heatData).forEach(k => yrs.add(+k.slice(0,4)));
+  [...yrs].sort().forEach(y => {
+    const b = document.createElement('button');
+    b.className = 'year-btn'+(y===year?' active':'');
+    b.textContent = y;
+    b.onclick = () => { year=y; buildYears(); build(); };
+    el.appendChild(b);
+  });
+}
+
+// ── BUILD HEATMAP ──
+function build() {
+  const weeksEl = document.getElementById('weeksRow');
+  const moRowEl = document.getElementById('moRow');
+  weeksEl.innerHTML = '';
+  moRowEl.innerHTML = '';
+
+  // Jan 1 of selected year
+  const jan1 = new Date(year, 0, 1);
+  // Start on the Sunday on or before Jan 1
+  const start = new Date(jan1);
+  start.setDate(jan1.getDate() - jan1.getDay());
+
+  // Dec 31 of selected year
+  const dec31 = new Date(year, 11, 31);
+  // End on Saturday on or after Dec 31
+  const end = new Date(dec31);
+  end.setDate(dec31.getDate() + (6 - dec31.getDay()));
+
+  let cur = new Date(start);
+  let weekIdx = 0;
+  const moLabelDone = new Array(12).fill(false);
+
+  while (cur <= end) {
+    const weekEl = document.createElement('div');
+    weekEl.className = 'hm-week-col';
+
+    for (let dow = 0; dow < 7; dow++) {
+      const cell = document.createElement('div');
+      cell.className = 'hm-cell';
+
+      const inYear = cur.getFullYear() === year;
+      const isFut  = cur > today;
+      const iso    = fmt(cur);
+
+      if (!inYear) {
+        cell.classList.add('pad');
+      } else if (isFut) {
+        cell.classList.add('future');
+      } else {
+        const pct = heatData[iso] || 0;
+        const lvl = lv(pct);
+        if (lvl > 0) cell.classList.add('l'+lvl);
+        else         cell.classList.add('empty');
+        if (iso === todayISO) cell.classList.add('today');
+
+        const nice = cur.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'});
+        cell.title = pct > 0 ? `${nice}: ${pct}% complete` : `${nice}: No activity`;
+        cell.addEventListener('mousemove', showTip);
+        cell.addEventListener('mouseleave', hideTip);
+      }
+
+      // First DOW=0 (Sunday) in this week: maybe place month label
+      if (dow === 0 && inYear) {
+        const mo = cur.getMonth();
+        if (!moLabelDone[mo]) {
+          moLabelDone[mo] = true;
+          const lbl = document.createElement('div');
+          lbl.className = 'hm-mo-lbl';
+          lbl.textContent = MO[mo];
+          lbl.style.left = (weekIdx * STEP) + 'px';
+          moRowEl.appendChild(lbl);
+        }
+      }
+
+      weekEl.appendChild(cell);
+      cur.setDate(cur.getDate() + 1);
+    }
+
+    weeksEl.appendChild(weekEl);
+    weekIdx++;
+  }
+
+  moRowEl.style.width = (weekIdx * STEP) + 'px';
+
+  buildStats();
+  buildMoBars();
+}
+
+// ── TOOLTIP ──
+function showTip(e) {
+  const t = document.getElementById('tooltip');
+  t.textContent = e.currentTarget.title;
+  t.style.display = 'block';
+  t.style.left = (e.clientX + 14) + 'px';
+  t.style.top  = (e.clientY - 38) + 'px';
+}
+function hideTip() { document.getElementById('tooltip').style.display = 'none'; }
+
+// ── STATS ──
+function buildStats() {
+  const yrKeys = Object.keys(heatData).filter(k => k.startsWith(year+'') && heatData[k]>0);
+  const active = yrKeys.length;
+  const avg = active > 0 ? Math.round(yrKeys.reduce((s,k)=>s+heatData[k],0)/active) : 0;
+
+  // current streak from today back
+  let streak=0, d=new Date(today);
+  while(true){
+    const k=fmt(d);
+    if(heatData[k]&&heatData[k]>0){streak++;d.setDate(d.getDate()-1);}
+    else break;
+  }
+
+  // best streak all time
+  let best=0,cur=0,prev=null;
+  Object.keys(heatData).sort().forEach(k=>{
+    if(heatData[k]>0){
+      if(prev){
+        const diff=(new Date(k)-new Date(prev))/86400000;
+        cur = diff===1 ? cur+1 : 1;
+      } else { cur=1; }
+      if(cur>best) best=cur;
+      prev=k;
+    } else { cur=0; prev=null; }
+  });
+
+  document.getElementById('sActive').textContent = active;
+  document.getElementById('sStreak').textContent  = streak;
+  document.getElementById('sBest').textContent    = best;
+  document.getElementById('sAvg').textContent     = avg+'%';
+}
+
+// ── MONTH BARS ──
+function buildMoBars() {
+  const el = document.getElementById('moBars');
+  document.getElementById('moYear').textContent = year;
+  el.innerHTML = '';
+  for(let m=0;m<12;m++){
+    const dim = new Date(year,m+1,0).getDate();
+    let act=0,tot=0;
+    for(let d=1;d<=dim;d++){
+      const k=`${year}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+      if(heatData[k]&&heatData[k]>0){act++;tot+=heatData[k];}
+    }
+    const avg = act>0 ? Math.round(tot/act) : 0;
+    const row = document.createElement('div');
+    row.className='mb-row';
+    row.innerHTML=`
+      <div class="mb-name">${MO[m]}</div>
+      <div class="mb-days">${act}d</div>
+      <div class="mb-bg"><div class="mb-fill" style="width:${avg}%"></div></div>
+      <div class="mb-val">${act>0?avg+'%':'—'}</div>`;
+    el.appendChild(row);
+  }
+}
+
+// ── INIT ──
+buildYears();
+build();
+</script>
+</body>
+</html>
