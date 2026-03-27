@@ -391,33 +391,11 @@
     </div>
 
     <!-- 2. REVISION -->
-    <div class="acc-item c-teal" data-index="1">
-      <div class="acc-header" onclick="toggle(1)">
-        <div class="acc-icon"><i class="bi bi-arrow-repeat"></i></div>
-        <div class="acc-header-text">
-          <div class="acc-title">Revision</div>
-          <div class="acc-subtitle">Track what you're studying</div>
-        </div>
-        <div class="acc-header-right">
-          <span class="acc-badge">Study</span>
-          <div class="acc-chevron"><i class="bi bi-chevron-down"></i></div>
-        </div>
-      </div>
-      <div class="acc-body">
-        <div class="d-flex justify-content-between px-5  py-3 align-items-center">
-            <a class="acc-badge text-decoration-none p-2 px-4 " href="">
-              Open <i class="bi bi-arrow-right"></i>
-            </a>
-            <span class="acc-shortcut">Alt + R
-            </span>
-          </div>
-      </div>
-      
-    </div>
+    
 
     <!-- 3. ACTIVITY HEATMAP -->
     <div class="acc-item c-amber" data-index="2">
-      <div class="acc-header" onclick="toggle(2)">
+      <div class="acc-header" onclick="toggle(1)">
         <div class="acc-icon"><i class="bi bi-calendar3"></i></div>
         <div class="acc-header-text">
           <div class="acc-title">Activity Heatmap</div>
@@ -430,7 +408,7 @@
       </div>
       <div class="acc-body">
         <div class="d-flex justify-content-between px-5  py-3 align-items-center">
-            <a class="acc-badge text-decoration-none p-2 px-4 " href="">
+            <a class="acc-badge text-decoration-none p-2 px-4 " href="{%url 'activity:home'%}">
               Open <i class="bi bi-arrow-right"></i>
             </a>
             <span class="acc-shortcut">Alt + A</span>
@@ -439,35 +417,15 @@
     </div>
 
     <!-- 4. BOOKS STATUS -->
-    <div class="acc-item c-violet" data-index="3">
-      <div class="acc-header" onclick="toggle(3)">
-        <div class="acc-icon"><i class="bi bi-book-half"></i></div>
-        <div class="acc-header-text">
-          <div class="acc-title">Books Status</div>
-          <div class="acc-subtitle">Organise your reading list</div>
-        </div>
-        <div class="acc-header-right">
-          <span class="acc-badge">Reading</span>
-          <div class="acc-chevron"><i class="bi bi-chevron-down"></i></div>
-        </div>
-      </div>
-      <div class="acc-body">
-        <div class="d-flex justify-content-between px-5  py-3 align-items-center">
-            <a class="acc-badge text-decoration-none p-2 px-4 " href="{}">
-              Open <i class="bi bi-arrow-right"></i>
-            </a>
-            <span class="acc-shortcut">Alt + B</span>
-          </div>
-      </div>
-    </div>
+    
 
     <!-- 5. PRODUCTIVITY -->
     <div class="acc-item c-sky" data-index="4">
-      <div class="acc-header" onclick="toggle(4)">
+      <div class="acc-header" onclick="toggle(2)">
         <div class="acc-icon"><i class="bi bi-graph-up-arrow"></i></div>
         <div class="acc-header-text">
-          <div class="acc-title">Productivity</div>
-          <div class="acc-subtitle">Your combined study overview</div>
+          <div class="acc-title">Daily Dairy</div>
+          <div class="acc-subtitle">Your daily overview</div>
         </div>
         <div class="acc-header-right">
           <span class="acc-badge">Overview</span>
@@ -476,7 +434,7 @@
       </div>
       <div class="acc-body">
         <div class="d-flex justify-content-between px-5  py-3 align-items-center">
-            <a class="acc-badge text-decoration-none p-2 px-4 " href="">
+            <a class="acc-badge text-decoration-none p-2 px-4 " href="{%url 'diary:home'%}">
               Open <i class="bi bi-arrow-right"></i>
             </a>
             <span class="acc-shortcut">Alt + P</span>

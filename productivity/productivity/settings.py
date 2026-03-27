@@ -40,7 +40,8 @@ INSTALLED_APPS = [
     'todo',
     'activity',
     'booksstatus',
-    'revision'
+    'revision',
+    'diary'
 ]
 
 MIDDLEWARE = [

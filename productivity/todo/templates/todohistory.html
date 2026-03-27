@@ -1,0 +1,651 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Task History</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="{%static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet" type="text/css"/>
+  <style>
+    :root {
+      --primary:   #2563EB;
+      --p-soft:    #DBEAFE;
+      --p-xs:      #EFF6FF;
+      --bg:        #F0F7FF;
+      --white:     #FFFFFF;
+      --border:    #C7DFF7;
+      --border-s:  #E2EFFD;
+      --text:      #0F2444;
+      --text-mid:  #3D608A;
+      --text-dim:  #7BA4C4;
+      --green:     #059669;
+      --green-s:   #D1FAE5;
+      --red:       #DC2626;
+      --red-s:     #FEE2E2;
+      --radius:    18px;
+      --shadow:    0 2px 16px rgba(37,99,235,0.08);
+      --shadow-md: 0 8px 36px rgba(37,99,235,0.14);
+    }
+
+    *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+    html { scroll-behavior:smooth; }
+
+    body {
+      font-family:'Outfit', sans-serif;
+      background:var(--bg); color:var(--text); min-height:100vh;
+    }
+
+    body::before {
+      content:''; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
+      background-image:
+        linear-gradient(var(--border-s) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border-s) 1px, transparent 1px);
+      background-size:40px 40px;
+    }
+
+    /* ── NAV ── */
+    nav {
+      position:sticky; top:0; z-index:200;
+      height:64px; background:rgba(255,255,255,.92);
+      backdrop-filter:blur(18px); border-bottom:1.5px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      padding:0 2rem; box-shadow:0 1px 14px rgba(37,99,235,.06);
+    }
+    .brand { display:flex; align-items:center; gap:9px; font-size:1.1rem; font-weight:800; color:var(--text); text-decoration:none; letter-spacing:-.3px; }
+    .brand-icon { width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,#2563EB,#38BDF8); display:flex; align-items:center; justify-content:center; color:#fff; font-size:.95rem; }
+    .brand em { color:var(--primary); font-style:normal; }
+    .nav-right { display:flex; align-items:center; gap:10px; }
+    .nav-date { font-size:.78rem; font-weight:600; color:var(--text-dim); background:var(--p-xs); border:1px solid var(--border); padding:5px 13px; border-radius:20px; }
+    .nav-back { display:flex; align-items:center; gap:5px; font-size:.82rem; font-weight:700; color:var(--text-mid); text-decoration:none; background:var(--bg); border:1px solid var(--border); border-radius:20px; padding:6px 14px; transition:color .15s, border-color .15s; }
+    .nav-back:hover { color:var(--primary); border-color:var(--primary); }
+
+    /* ── WRAP ── */
+    .wrap { position:relative; z-index:1; max-width:780px; margin:0 auto; padding:2.2rem 1.8rem 4rem; display:flex; flex-direction:column; gap:1.6rem; }
+
+    /* ── PAGE HEADER ── */
+    .page-header { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+    .page-header h1 { font-size:1.65rem; font-weight:800; line-height:1.15; letter-spacing:-.4px; }
+    .page-header h1 span { background:linear-gradient(130deg,#2563EB,#38BDF8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
+    .page-header p { font-size:.88rem; color:var(--text-mid); margin-top:3px; }
+    .quota-pill { display:flex; align-items:center; gap:14px; background:var(--white); border:1.5px solid var(--border); border-radius:14px; padding:10px 18px; box-shadow:var(--shadow); flex-shrink:0; }
+    .quota-num { font-size:1.5rem; font-weight:800; color:var(--primary); line-height:1; }
+    .quota-lbl { font-size:.72rem; font-weight:600; color:var(--text-dim); }
+    .q-divider { width:1.5px; height:34px; background:var(--border); }
+
+    /* ── SUMMARY BAR ── */
+    .summary-bar { background:var(--white); border:1.5px solid var(--border); border-radius:var(--radius); padding:1rem 1.4rem; display:flex; gap:0; flex-wrap:wrap; box-shadow:var(--shadow); }
+    .sum-item { flex:1; min-width:90px; text-align:center; padding:.4rem .8rem; border-right:1.5px solid var(--border-s); }
+    .sum-item:last-child { border-right:none; }
+    .sum-val { font-size:1.45rem; font-weight:800; color:var(--primary); line-height:1; }
+    .sum-lbl { font-size:.72rem; font-weight:600; color:var(--text-dim); margin-top:3px; }
+
+    /* ── SECTION DIVIDER ── */
+    .sec-divider { display:flex; align-items:center; gap:10px; font-size:.7rem; font-weight:800; letter-spacing:1.3px; text-transform:uppercase; color:var(--text-dim); }
+    .sec-divider::before, .sec-divider::after { content:''; flex:1; height:1.5px; background:var(--border); border-radius:2px; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state { text-align:center; padding:3rem 1rem; background:var(--white); border:1.5px dashed var(--border); border-radius:14px; color:var(--text-dim); font-size:.9rem; }
+    .empty-state i { font-size:2.5rem; display:block; margin-bottom:.75rem; opacity:.3; }
+    .empty-state p { font-weight:600; }
+
+    /* ══════════════════════════════
+       DATE GROUP
+    ══════════════════════════════ */
+    .date-group {
+      background:var(--white);
+      border:1.5px solid var(--border);
+      border-radius:var(--radius);
+      overflow:hidden;
+      box-shadow:var(--shadow);
+      transition:box-shadow .2s, border-color .2s;
+    }
+    .date-group:hover { box-shadow:var(--shadow-md); }
+
+    .group-header {
+      display:flex; align-items:center; justify-content:space-between;
+      gap:.8rem; padding:1rem 1.2rem;
+      cursor:pointer; user-select:none;
+      border-bottom:1px solid var(--border-s);
+      transition:background .12s;
+    }
+    .group-header:hover { background:rgba(37,99,235,.025); }
+    .date-group.collapsed .group-header { border-bottom:none; }
+
+    .group-left { display:flex; align-items:center; gap:10px; }
+
+    .group-date-icon {
+      width:42px; height:42px; border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:1rem; flex-shrink:0;
+      background:var(--p-xs); color:var(--primary);
+      border:1.5px solid var(--border);
+      transition:background .2s, border-color .2s;
+    }
+    .date-group.all-done .group-date-icon {
+      background:var(--green-s); color:var(--green); border-color:#A7F3D0;
+    }
+
+    .group-date-label { font-size:1rem; font-weight:800; color:var(--text); }
+    .group-task-count { font-size:.75rem; color:var(--text-dim); font-weight:500; margin-top:2px; }
+
+    .group-right { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+
+    .g-prog-wrap { display:flex; align-items:center; gap:7px; }
+    .g-prog-bg { width:80px; height:7px; border-radius:20px; background:var(--border-s); overflow:hidden; border:1px solid var(--border); }
+    .g-prog-fill { height:100%; border-radius:20px; transition:width .4s ease; }
+    .g-prog-txt { font-size:.74rem; font-weight:700; color:var(--text-dim); white-space:nowrap; }
+
+    .g-badge { display:inline-flex; align-items:center; gap:4px; font-size:.68rem; font-weight:800; padding:3px 9px; border-radius:20px; }
+    .g-badge-done    { background:var(--green-s); color:var(--green);   border:1px solid #A7F3D0; }
+    .g-badge-pending { background:var(--red-s);   color:var(--red);     border:1px solid #FCA5A5; }
+    .g-badge-carried { background:#FFF7ED;         color:#C2410C;        border:1px solid #FED7AA; }
+
+    .g-chevron {
+      width:28px; height:28px; border-radius:7px;
+      background:var(--bg); border:1px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      color:var(--text-dim); font-size:.8rem;
+      transition:transform .25s, background .15s;
+      flex-shrink:0;
+    }
+    .date-group.collapsed .g-chevron { transform:rotate(-90deg); }
+
+    .group-body {
+      max-height:3000px; overflow:hidden;
+      transition:max-height .4s cubic-bezier(.4,0,.2,1), opacity .25s ease;
+      opacity:1;
+    }
+    .date-group.collapsed .group-body { max-height:0; opacity:0; }
+
+    .group-task-list { display:flex; flex-direction:column; gap:0; }
+
+    /* ══════════════════════════════
+       TASK ROW
+    ══════════════════════════════ */
+    .task-row {
+      border-top:1px solid var(--border-s);
+      background:var(--white);
+      transition:background .12s;
+    }
+    .task-row:first-child { border-top:none; }
+
+    .task-row-accent { height:2px; width:100%; }
+    .task-row.s-done    .task-row-accent { background:linear-gradient(90deg,#059669,#34D399); }
+    .task-row.s-pending .task-row-accent { background:transparent; }
+
+    .task-header {
+      display:flex; align-items:center;
+      gap:.8rem; padding:.85rem 1.2rem;
+      cursor:pointer; user-select:none;
+      transition:background .12s;
+    }
+    .task-header:hover { background:rgba(37,99,235,.025); }
+
+    .task-icon {
+      width:34px; height:34px; border-radius:9px;
+      display:flex; align-items:center; justify-content:center;
+      font-size:.95rem; flex-shrink:0;
+    }
+    .s-pending .task-icon { background:var(--p-xs);   color:var(--primary); border:1.5px solid var(--border); }
+    .s-done    .task-icon { background:var(--green-s); color:var(--green);   border:1.5px solid #A7F3D0; }
+
+    .task-body { flex:1; min-width:0; }
+    .task-text { font-size:.9rem; font-weight:700; color:var(--text); line-height:1.3; }
+    .s-done .task-text { text-decoration:line-through; color:var(--text-dim); }
+
+    .task-meta { display:flex; align-items:center; gap:6px; margin-top:3px; flex-wrap:wrap; }
+    .task-time { font-size:.7rem; color:var(--text-dim); font-weight:500; }
+
+    .pill { font-size:.65rem; font-weight:800; letter-spacing:.4px; text-transform:uppercase; padding:2px 8px; border-radius:20px; }
+    .pill-done    { background:var(--green-s); color:var(--green);   border:1px solid #A7F3D0; }
+    .pill-pending { background:var(--p-xs);    color:var(--primary); border:1px solid var(--border); }
+    .pill-carried { background:#FFF7ED; color:#C2410C; border:1px solid #FED7AA; display:inline-flex; align-items:center; gap:3px; font-size:.63rem; }
+
+    .task-header-right { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+
+    .finish-btn { display:inline-flex; align-items:center; gap:5px; font-size:.78rem; font-weight:700; font-family:'Outfit',sans-serif; padding:6px 14px; border-radius:8px; cursor:pointer; border:none; transition:all .15s; white-space:nowrap; }
+    .finish-btn.f-pending { background:var(--primary); color:#fff; box-shadow:0 2px 10px rgba(37,99,235,.22); }
+    .finish-btn.f-pending:hover { background:#1D4ED8; transform:translateY(-1px); }
+    .finish-btn.f-done { background:var(--green-s); color:var(--green); border:1.5px solid #A7F3D0; }
+
+    .del-btn { width:30px; height:30px; border-radius:8px; background:none; border:1px solid var(--border); color:var(--text-dim); font-size:.85rem; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .15s; }
+    .del-btn:hover { background:var(--red-s); color:var(--red); border-color:#FCA5A5; }
+
+    .expand-btn { width:26px; height:26px; border-radius:6px; background:var(--bg); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; color:var(--text-dim); font-size:.75rem; transition:transform .25s, background .15s; flex-shrink:0; }
+    .task-row.is-open .expand-btn { transform:rotate(180deg); background:var(--p-xs); border-color:var(--primary); color:var(--primary); }
+
+    /* ── BULLET PANEL ── */
+    .task-bullets { max-height:0; overflow:hidden; opacity:0; transition:max-height .32s cubic-bezier(.4,0,.2,1), opacity .22s ease; }
+    .task-row.is-open .task-bullets { max-height:500px; opacity:1; }
+
+    .bullets-inner { padding:.4rem 1.2rem 1rem; border-top:1px solid var(--border-s); background:rgba(240,247,255,.6); }
+
+    .bullets-label { font-size:.67rem; font-weight:800; letter-spacing:1px; text-transform:uppercase; color:var(--text-dim); margin:.6rem 0 .5rem; display:flex; align-items:center; gap:6px; }
+    .bullets-label::after { content:''; flex:1; height:1px; background:var(--border-s); }
+
+    .bullet-list { list-style:none; display:flex; flex-direction:column; gap:5px; }
+
+    .bullet-item { display:flex; align-items:flex-start; gap:9px; padding:7px 11px; background:var(--white); border:1px solid var(--border-s); border-radius:9px; font-size:.84rem; color:var(--text-mid); line-height:1.5; transition:background .12s; }
+    .bullet-item:hover { background:var(--p-xs); border-color:var(--border); }
+    .bullet-num { font-size:.67rem; font-weight:800; color:var(--text-dim); flex-shrink:0; margin-top:2px; min-width:14px; }
+    .bullet-dot { width:6px; height:6px; border-radius:50%; flex-shrink:0; margin-top:7px; }
+    .s-done    .bullet-dot { background:var(--green); }
+    .s-pending .bullet-dot { background:var(--primary); }
+
+    .bullet-del-btn { margin-left:auto; flex-shrink:0; background:none; border:none; color:var(--text-dim); font-size:.8rem; cursor:pointer; padding:2px 5px; border-radius:5px; transition:color .12s, background .12s; }
+    .bullet-del-btn:hover { color:var(--red); background:var(--red-s); }
+
+    .no-bullets { font-size:.81rem; color:var(--text-dim); padding:.4rem 0 .2rem; }
+
+    .add-bullet-row { display:flex; gap:7px; margin-top:8px; }
+    .add-bullet-input { flex:1; border:1.5px solid var(--border); border-radius:9px; padding:7px 12px; font-family:'Outfit',sans-serif; font-size:.84rem; color:var(--text); background:var(--white); outline:none; transition:border-color .15s; }
+    .add-bullet-input:focus { border-color:var(--primary); }
+    .add-bullet-input::placeholder { color:var(--text-dim); }
+    .add-bullet-btn { background:var(--p-soft); color:var(--primary); border:1.5px solid rgba(37,99,235,.25); border-radius:9px; padding:7px 14px; font-family:'Outfit',sans-serif; font-size:.82rem; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:5px; white-space:nowrap; transition:background .15s; }
+    .add-bullet-btn:hover { background:var(--p-soft); border-color:var(--primary); }
+
+    @media(max-width:580px){
+      nav { padding:0 1rem; }
+      .wrap { padding:1.5rem 1rem 3rem; }
+      .g-prog-bg { width:55px; }
+      .sum-item { border-right:none; border-bottom:1px solid var(--border-s); }
+      .sum-item:last-child { border-bottom:none; }
+      .finish-btn .btn-lbl { display:none; }
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+ <a class="brand" href="#">
+    <div class="brand-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
+     <em>Tranquil's</em> Space
+  </a>
+  <div class="nav-right">
+    <span class="nav-date" id="navDate"></span>
+    <a class="nav-back" href="{% url 'todo:home' %}"><i class="bi bi-arrow-left"></i> To-Do</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <h1>Task <span>History</span></h1>
+      <p>All past tasks grouped by completion or planned date.</p>
+    </div>
+    <div class="quota-pill">
+      <div>
+        <div class="quota-num">{{ totalcompletedtaskscount }}</div>
+        <div class="quota-lbl">completed</div>
+      </div>
+      <div class="q-divider"></div>
+      <div>
+        <div class="quota-num" style="color:var(--text-mid)">{{ totaltaskscount }}</div>
+        <div class="quota-lbl">total tasks</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUMMARY BAR -->
+  <div class="summary-bar">
+    <div class="sum-item">
+      <div class="sum-val">{{ totaltaskscount }}</div>
+      <div class="sum-lbl">Total Tasks</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-val">{{ totalcompletedtaskscount }}</div>
+      <div class="sum-lbl">Completed</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-val">{{ historytasks|length }}</div>
+      <div class="sum-lbl">Days Tracked</div>
+    </div>
+    <div class="sum-item">
+      <div class="sum-val">
+        {% if totaltaskscount %}
+          {% widthratio totalcompletedtaskscount totaltaskscount 100 %}%
+        {% else %}
+          0%
+        {% endif %}
+      </div>
+      <div class="sum-lbl">Completion Rate</div>
+    </div>
+  </div>
+
+  <!-- SECTION LABEL -->
+  <div class="sec-divider">
+    <i class="bi bi-clock-history" style="font-size:.8rem;"></i> All Past Days
+  </div>
+
+
+  {% if historytasks %}
+
+    {% for grp_date, data in historytasks.items %}
+
+    <!-- add all-done class if every task completed -->
+    <div class="date-group {% if data.completed == data.total and data.total > 0 %}all-done{% endif %}"
+         id="grp-{{ forloop.counter }}">
+
+      <!-- GROUP HEADER -->
+      <div class="group-header" onclick="toggleGroup('grp-{{ forloop.counter }}')">
+
+        <div class="group-left">
+          <div class="group-date-icon">
+            <i class="bi bi-{% if data.completed == data.total and data.total > 0 %}check-circle-fill{% else %}calendar3{% endif %}"></i>
+          </div>
+          <div>
+            <div class="group-date-label">{{ grp_date }}</div>
+            <div class="group-task-count">
+              {{ data.total }} task{{ data.total|pluralize }}
+            </div>
+          </div>
+        </div>
+
+        <div class="group-right">
+
+          {% if data.carried %}
+          <span class="g-badge g-badge-carried">
+            <i class="bi bi-arrow-return-right"></i> {{ data.carried }} Carried
+          </span>
+          {% endif %}
+          
+
+          {% if data.completed == data.total and data.total > 0 %}
+          <span class="g-badge g-badge-done">
+            <i class="bi bi-trophy-fill"></i> All Done!
+          </span>
+          {% else %}
+         <span class="g-badge g-badge-pending">
+  {{ data.pending }} Pending
+</span>
+          {% endif %}
+
+          <div class="g-prog-wrap">
+            <div class="g-prog-bg">
+              <div class="g-prog-fill"
+                   style="width:{{ data.progress }}%;
+                          background:{% if data.completed == data.total and data.total > 0 %}#059669{% else %}#2563EB{% endif %};">
+              </div>
+            </div>
+            <span class="g-prog-txt">{{ data.completed }}/{{ data.total }}</span>
+          </div>
+
+          <div class="g-chevron"><i class="bi bi-chevron-down"></i></div>
+
+        </div>
+      </div><!-- /group-header -->
+
+      <!-- GROUP BODY -->
+      <div class="group-body">
+        <div class="group-task-list">
+
+          {% for task in data.tasks %}
+
+          <!-- ONE if/elif/elif/else — NO double rendering -->
+          {% if task.completed_status and task.carry_forward_status %}
+
+          <div class="task-row s-done" id="trow-{{ task.id }}">
+            <div class="task-row-accent"></div>
+            <div class="task-header" onclick="toggleTask('trow-{{ task.id }}')">
+              <div class="task-icon"><i class="bi bi-check-circle-fill"></i></div>
+              <div class="task-body">
+                <div class="task-text">{{ task.title }}</div>
+                <div class="task-meta">
+                  <span class="task-time">Completed {{ task.completed_at }}</span>
+                  <span class="pill pill-done">Completed</span>
+                  <span class="pill pill-carried"><i class="bi bi-arrow-return-right"></i> Carried from {{ task.original_planned_date }}</span>
+                </div>
+              </div>
+              <div class="task-header-right">
+                <button class="finish-btn f-done" onclick="event.stopPropagation()">
+                  <i class="bi bi-check-circle-fill"></i> <span class="btn-lbl">Done</span>
+                </button>
+                <form method="POST" action="{% url 'todo:deletetaskhistory' task.id %}" onclick="event.stopPropagation()">
+                  {% csrf_token %}
+                  <button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button>
+                </form>
+                <div class="expand-btn"><i class="bi bi-chevron-down"></i></div>
+              </div>
+            </div>
+            <div class="task-bullets">
+              <div class="bullets-inner">
+                <div class="bullets-label"><i class="bi bi-list-ul"></i> Sub-points</div>
+                {% if task.bullets.all %}
+                <ul class="bullet-list">
+                  {% for bullet in task.bullets.all %}
+                  <li class="bullet-item">
+                    <span class="bullet-num">{{ forloop.counter }}</span>
+                    <span class="bullet-dot"></span>
+                    {{ bullet.text }}
+                    <form method="POST" action="{% url 'todo:deletehistorybullet' bullet.id %}" onclick="event.stopPropagation()" style="margin-left:auto;">
+                      {% csrf_token %}<button type="submit" class="bullet-del-btn"><i class="bi bi-x-lg"></i></button>
+                    </form>
+                  </li>
+                  {% endfor %}
+                </ul>
+                {% else %}
+                <p class="no-bullets"><i class="bi bi-dot"></i> No sub-points added.</p>
+                {% endif %}
+                <form class="add-bullet-row" method="POST" action="{% url 'todo:historyaddbullet' task.id %}" onclick="event.stopPropagation()">
+                  {% csrf_token %}
+                  <input class="add-bullet-input" type="text" name="bullet_text" placeholder="Add a sub-point…"/>
+                  <button type="submit" class="add-bullet-btn"><i class="bi bi-plus-lg"></i> Add</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          {% elif task.completed_status %}
+
+          <div class="task-row s-done" id="trow-{{ task.id }}">
+            <div class="task-row-accent"></div>
+            <div class="task-header" onclick="toggleTask('trow-{{ task.id }}')">
+              <div class="task-icon"><i class="bi bi-check-circle-fill"></i></div>
+              <div class="task-body">
+                <div class="task-text">{{ task.title }}</div>
+                <div class="task-meta">
+                  <span class="task-time">Completed {{ task.completed_at }}</span>
+                  <span class="pill pill-done">Completed</span>
+                </div>
+              </div>
+              <div class="task-header-right">
+                <button class="finish-btn f-done" onclick="event.stopPropagation()">
+                  <i class="bi bi-check-circle-fill"></i> <span class="btn-lbl">Done</span>
+                </button>
+                <form method="POST" action="{% url 'todo:deletetaskhistory' task.id %}" onclick="event.stopPropagation()">
+                  {% csrf_token %}
+                  <button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button>
+                </form>
+                <div class="expand-btn"><i class="bi bi-chevron-down"></i></div>
+              </div>
+            </div>
+            <div class="task-bullets">
+              <div class="bullets-inner">
+                <div class="bullets-label"><i class="bi bi-list-ul"></i> Sub-points</div>
+                {% if task.bullets.all %}
+                <ul class="bullet-list">
+                  {% for bullet in task.bullets.all %}
+                  <li class="bullet-item">
+                    <span class="bullet-num">{{ forloop.counter }}</span>
+                    <span class="bullet-dot"></span>
+                    {{ bullet.text }}
+                    <form method="POST" action="{% url 'todo:deletebullet' bullet.id %}" onclick="event.stopPropagation()" style="margin-left:auto;">
+                      {% csrf_token %}<button type="submit" class="bullet-del-btn"><i class="bi bi-x-lg"></i></button>
+                    </form>
+                  </li>
+                  {% endfor %}
+                </ul>
+                {% else %}
+                <p class="no-bullets"><i class="bi bi-dot"></i> No sub-points added.</p>
+                {% endif %}
+                <form class="add-bullet-row" method="POST" action="{% url 'todo:addbullet' task.id %}" onclick="event.stopPropagation()">
+                  {% csrf_token %}
+                  <input class="add-bullet-input" type="text" name="bullet_text" placeholder="Add a sub-point…"/>
+                  <button type="submit" class="add-bullet-btn"><i class="bi bi-plus-lg"></i> Add</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          {% elif task.carry_forward_status %}
+
+          <div class="task-row s-pending" id="trow-{{ task.id }}">
+            <div class="task-row-accent"></div>
+            <div class="task-header" onclick="toggleTask('trow-{{ task.id }}')">
+              <div class="task-icon"><i class="bi bi-circle"></i></div>
+              <div class="task-body">
+                <div class="task-text">{{ task.title }}</div>
+                <div class="task-meta">
+                  <span class="task-time">Planned {{ task.original_planned_date }}</span>
+                  <span class="pill pill-pending">Pending</span>
+                  <span class="pill pill-carried"><i class="bi bi-arrow-return-right"></i> Carried from {{ task.original_planned_date }}</span>
+                </div>
+              </div>
+              <div class="task-header-right">
+                <form method="POST" action="{% url 'todo:completetask' task.id %}" onclick="event.stopPropagation()">
+                  {% csrf_token %}
+                  <button class="finish-btn f-pending"><i class="bi bi-check-lg"></i> <span class="btn-lbl">Finish</span></button>
+                </form>
+                <form method="POST" action="{% url 'todo:deletetaskhistory' task.id %}" onclick="event.stopPropagation()">
+                  {% csrf_token %}
+                  <button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button>
+                </form>
+                <div class="expand-btn"><i class="bi bi-chevron-down"></i></div>
+              </div>
+            </div>
+            <div class="task-bullets">
+              <div class="bullets-inner">
+                <div class="bullets-label"><i class="bi bi-list-ul"></i> Sub-points</div>
+                {% if task.bullets.all %}
+                <ul class="bullet-list">
+                  {% for bullet in task.bullets.all %}
+                  <li class="bullet-item">
+                    <span class="bullet-num">{{ forloop.counter }}</span>
+                    <span class="bullet-dot"></span>
+                    {{ bullet.text }}
+                    <form method="POST" action="{% url 'todo:deletebullet' bullet.id %}" onclick="event.stopPropagation()" style="margin-left:auto;">
+                      {% csrf_token %}<button type="submit" class="bullet-del-btn"><i class="bi bi-x-lg"></i></button>
+                    </form>
+                  </li>
+                  {% endfor %}
+                </ul>
+                {% else %}
+                <p class="no-bullets"><i class="bi bi-dot"></i> No sub-points added.</p>
+                {% endif %}
+                <form class="add-bullet-row" method="POST" action="{% url 'todo:addbullet' task.id %}" onclick="event.stopPropagation()">
+                  {% csrf_token %}
+                  <input class="add-bullet-input" type="text" name="bullet_text" placeholder="Add a sub-point…"/>
+                  <button type="submit" class="add-bullet-btn"><i class="bi bi-plus-lg"></i> Add</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          {% else %}
+
+          <div class="task-row s-pending" id="trow-{{ task.id }}">
+            <div class="task-row-accent"></div>
+            <div class="task-header" onclick="toggleTask('trow-{{ task.id }}')">
+              <div class="task-icon"><i class="bi bi-circle"></i></div>
+              <div class="task-body">
+                <div class="task-text">{{ task.title }}</div>
+                <div class="task-meta">
+                  <span class="task-time">Planned {{ task.original_planned_date }}</span>
+                  <span class="pill pill-pending">Pending</span>
+                </div>
+              </div>
+              <div class="task-header-right">
+                <form method="POST" action="{% url 'todo:completetask' task.id %}" onclick="event.stopPropagation()">
+                  {% csrf_token %}
+                  <button class="finish-btn f-pending"><i class="bi bi-check-lg"></i> <span class="btn-lbl">Finish</span></button>
+                </form>
+                <form method="POST" action="{% url 'todo:deletetaskhistory' task.id %}" onclick="event.stopPropagation()">
+                  {% csrf_token %}
+                  <button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button>
+                </form>
+                <div class="expand-btn"><i class="bi bi-chevron-down"></i></div>
+              </div>
+            </div>
+            <div class="task-bullets">
+              <div class="bullets-inner">
+                <div class="bullets-label"><i class="bi bi-list-ul"></i> Sub-points</div>
+                {% if task.bullets.all %}
+                <ul class="bullet-list">
+                  {% for bullet in task.bullets.all %}
+                  <li class="bullet-item">
+                    <span class="bullet-num">{{ forloop.counter }}</span>
+                    <span class="bullet-dot"></span>
+                    {{ bullet.text }}
+                    <form method="POST" action="{% url 'todo:deletebullet' bullet.id %}" onclick="event.stopPropagation()" style="margin-left:auto;">
+                      {% csrf_token %}<button type="submit" class="bullet-del-btn"><i class="bi bi-x-lg"></i></button>
+                    </form>
+                  </li>
+                  {% endfor %}
+                </ul>
+                {% else %}
+                <p class="no-bullets"><i class="bi bi-dot"></i> No sub-points added.</p>
+                {% endif %}
+                <form class="add-bullet-row" method="POST" action="{% url 'todo:addbullet' task.id %}" onclick="event.stopPropagation()">
+                  {% csrf_token %}
+                  <input class="add-bullet-input" type="text" name="bullet_text" placeholder="Add a sub-point…"/>
+                  <button type="submit" class="add-bullet-btn"><i class="bi bi-plus-lg"></i> Add</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          {% endif %}
+          <!-- end single if/elif/elif/else — one card per task -->
+
+          {% empty %}
+          <div style="padding:1.2rem;text-align:center;color:var(--text-dim);font-size:.85rem;">
+            No tasks for this day.
+          </div>
+          {% endfor %}
+          <!-- end task loop -->
+
+        </div>
+      </div><!-- /group-body -->
+
+    </div><!-- /date-group -->
+
+    {% endfor %}
+    <!-- end single date loop -->
+
+  {% else %}
+
+  <div class="empty-state">
+    <i class="bi bi-clock-history"></i>
+    <p>No task history yet.</p>
+    <span style="font-size:.82rem;margin-top:.3rem;display:block;">
+      Complete or add tasks and they will appear here.
+    </span>
+  </div>
+
+  {% endif %}
+
+</div><!-- /wrap -->
+
+<script>
+  // NAV DATE
+  document.getElementById('navDate').textContent =
+    new Date().toLocaleDateString('en-IN', {
+      weekday:'short', day:'numeric', month:'short', year:'numeric'
+    });
+
+  // Collapse/expand a date group
+  function toggleGroup(id) {
+    document.getElementById(id).classList.toggle('collapsed');
+  }
+
+  // Expand/collapse bullet panel inside a task row
+  function toggleTask(id) {
+    document.getElementById(id).classList.toggle('is-open');
+  }
+</script>
+</body>
+</html>

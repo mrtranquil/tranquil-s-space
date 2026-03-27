@@ -1,0 +1,301 @@
+{%load static%}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Daily Diary</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Lora:ital,wght@0,400;0,600;1,400;1,600&display=swap" rel="stylesheet"/>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="{%static 'bootstrap/css/bootstrap.min.css'%}" rel="stylesheet" type="text/css"/>
+  <style>
+    :root {
+      --primary:   #2563EB;
+      --p-soft:    #DBEAFE;
+      --p-xs:      #EFF6FF;
+      --bg:        #F0F7FF;
+      --white:     #FFFFFF;
+      --border:    #C7DFF7;
+      --border-s:  #E2EFFD;
+      --text:      #0F2444;
+      --text-mid:  #3D608A;
+      --text-dim:  #7BA4C4;
+      --green:     #059669;
+      --green-s:   #D1FAE5;
+      --radius:    18px;
+      --shadow:    0 2px 16px rgba(37,99,235,0.08);
+      --shadow-md: 0 8px 36px rgba(37,99,235,0.13);
+    }
+    *,*::before,*::after{margin:0;padding:0;box-sizing:border-box;}
+    html{scroll-behavior:smooth;}
+    body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+    body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.45;
+      background-image:linear-gradient(var(--border-s) 1px,transparent 1px),
+        linear-gradient(90deg,var(--border-s) 1px,transparent 1px);
+      background-size:40px 40px;}
+
+    /* NAV */
+    nav{position:sticky;top:0;z-index:100;height:64px;background:rgba(255,255,255,.92);
+      backdrop-filter:blur(18px);border-bottom:1.5px solid var(--border);
+      display:flex;align-items:center;justify-content:space-between;
+      padding:0 2rem;box-shadow:0 1px 14px rgba(37,99,235,.06);}
+    .brand{display:flex;align-items:center;gap:9px;font-size:1.1rem;font-weight:800;
+      color:var(--text);text-decoration:none;letter-spacing:-.3px;}
+    .brand-icon{width:34px;height:34px;border-radius:9px;
+      background:linear-gradient(135deg,#2563EB,#38BDF8);
+      display:flex;align-items:center;justify-content:center;color:#fff;font-size:.95rem;}
+    .brand em{color:var(--primary);font-style:normal;}
+    .nav-right{display:flex;align-items:center;gap:10px;}
+    .nav-date{font-size:.78rem;font-weight:600;color:var(--text-dim);
+      background:var(--p-xs);border:1px solid var(--border);padding:5px 13px;border-radius:20px;}
+    .nav-back{display:flex;align-items:center;gap:5px;font-size:.82rem;font-weight:700;
+      color:var(--text-mid);text-decoration:none;background:var(--bg);
+      border:1px solid var(--border);border-radius:20px;padding:6px 14px;
+      transition:color .15s,border-color .15s;}
+    .nav-back:hover{color:var(--primary);border-color:var(--primary);}
+
+    /* WRAP */
+    .wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;
+      padding:2.2rem 1.8rem 4rem;display:flex;flex-direction:column;gap:1.6rem;}
+
+    /* PAGE HEADER */
+    .page-header{display:flex;align-items:flex-start;justify-content:space-between;
+      gap:1rem;flex-wrap:wrap;}
+    .page-header h1{font-size:1.65rem;font-weight:800;line-height:1.15;letter-spacing:-.4px;}
+    .page-header h1 a{background:linear-gradient(130deg,#2563EB,#38BDF8);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;
+      background-clip:text;text-decoration:none;}
+    .page-header p{font-size:.88rem;color:var(--text-mid);margin-top:3px;}
+
+    /* TODAY STATUS PILL */
+    .today-pill{display:flex;align-items:center;gap:12px;background:var(--white);
+      border:1.5px solid var(--border);border-radius:14px;padding:10px 18px;
+      box-shadow:var(--shadow);flex-shrink:0;}
+    .today-pill.submitted{border-color:#A7F3D0;background:#F0FDF9;}
+    .pill-icon{width:36px;height:36px;border-radius:10px;display:flex;
+      align-items:center;justify-content:center;font-size:1.1rem;}
+    .pill-icon.pending{background:var(--p-xs);color:var(--primary);}
+    .pill-icon.done{background:var(--green-s);color:var(--green);}
+    .pill-val{font-size:1.1rem;font-weight:800;line-height:1;}
+    .pill-lbl{font-size:.72rem;font-weight:600;color:var(--text-dim);}
+    .pill-divider{width:1.5px;height:32px;background:var(--border);}
+
+    /* ENTRY CARD */
+    .entry-card{background:var(--white);border:1.5px solid var(--border);
+      border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;}
+    .entry-card.already-submitted{border-color:#A7F3D0;}
+
+    /* CARD TOP BAR */
+    .card-top{height:4px;width:100%;background:linear-gradient(90deg,#2563EB,#38BDF8);}
+    .entry-card.already-submitted .card-top{background:linear-gradient(90deg,#059669,#34D399);}
+
+    /* CARD HEADER */
+    .card-header{display:flex;align-items:center;justify-content:space-between;
+      padding:1.2rem 1.5rem .8rem;border-bottom:1px solid var(--border-s);}
+    .card-header-left{display:flex;align-items:center;gap:10px;}
+    .diary-icon{width:40px;height:40px;border-radius:11px;background:var(--p-xs);
+      color:var(--primary);display:flex;align-items:center;justify-content:center;
+      font-size:1.15rem;}
+    .entry-card.already-submitted .diary-icon{background:var(--green-s);color:var(--green);}
+    .card-date{font-size:1rem;font-weight:800;color:var(--text);}
+    .card-day{font-size:.78rem;color:var(--text-dim);font-weight:500;margin-top:1px;}
+    .word-count{font-size:.75rem;font-weight:700;color:var(--text-dim);
+      background:var(--bg);border:1px solid var(--border);
+      padding:4px 12px;border-radius:20px;}
+
+    /* TEXTAREA */
+    .diary-textarea{
+      width:100%; min-height:320px;
+      padding:1.4rem 1.5rem;
+      font-family:'Lora',serif; font-size:.97rem;
+      line-height:1.9; color:var(--text);
+      background:var(--white); border:none; outline:none; resize:vertical;
+      letter-spacing:.01em;
+    }
+    .diary-textarea::placeholder{color:var(--text-dim);font-style:italic;}
+    .diary-textarea:focus{background:#FAFCFF;}
+
+    /* READ-ONLY VIEW (already submitted) */
+    .diary-readonly{
+      width:100%; min-height:200px;
+      padding:1.4rem 1.5rem;
+      font-family:'Lora',serif; font-size:.97rem;
+      line-height:1.9; color:var(--text);
+      background:#FAFCFF;
+      white-space:pre-wrap; word-break:break-word;
+    }
+
+    /* CARD FOOTER */
+    .card-footer{display:flex;align-items:center;justify-content:space-between;
+      padding:.9rem 1.5rem;border-top:1px solid var(--border-s);
+      background:rgba(240,247,255,.5);}
+    .footer-left{font-size:.78rem;color:var(--text-dim);display:flex;align-items:center;gap:6px;}
+    .footer-left i{font-size:.9rem;}
+
+    .btn-submit{display:inline-flex;align-items:center;gap:7px;
+      background:var(--primary);color:#fff;border:none;border-radius:10px;
+      padding:10px 24px;font-family:'Outfit',sans-serif;font-size:.9rem;
+      font-weight:700;cursor:pointer;transition:background .15s,transform .12s;
+      box-shadow:0 3px 14px rgba(37,99,235,.25);}
+    .btn-submit:hover{background:#1D4ED8;transform:translateY(-1px);}
+
+    .submitted-badge{display:inline-flex;align-items:center;gap:6px;
+      background:var(--green-s);color:var(--green);
+      border:1.5px solid #A7F3D0;border-radius:10px;
+      padding:9px 18px;font-size:.88rem;font-weight:700;}
+
+    /* TIPS CARD */
+    .tips-card{background:var(--white);border:1.5px solid var(--border);
+      border-radius:var(--radius);padding:1.2rem 1.5rem;box-shadow:var(--shadow);}
+    .tips-card h4{font-size:.82rem;font-weight:800;text-transform:uppercase;
+      letter-spacing:1px;color:var(--text-dim);margin-bottom:.8rem;
+      display:flex;align-items:center;gap:6px;}
+    .tips-list{list-style:none;display:flex;flex-direction:column;gap:6px;}
+    .tips-list li{display:flex;align-items:flex-start;gap:8px;
+      font-size:.84rem;color:var(--text-mid);line-height:1.5;}
+    .tips-list li::before{content:'✦';color:var(--primary);font-size:.65rem;
+      flex-shrink:0;margin-top:3px;}
+
+    @media(max-width:580px){
+      nav{padding:0 1rem;}
+      .wrap{padding:1.5rem 1rem 3rem;}
+    }
+  </style>
+</head>
+<body>
+
+<nav>
+  <a class="brand" href="{% url 'home' %}">
+    <div class="brand-icon"><i class="bi bi-journal-text"></i></div>
+    My<em>Study</em>
+  </a>
+  <div class="nav-right">
+    <span class="nav-date" id="navDate"></span>
+    <a class="nav-back" href="{% url 'home' %}"><i class="bi bi-arrow-left"></i> Home</a>
+  </div>
+</nav>
+
+<div class="wrap">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <h1>Daily <a href="{% url 'diary:history' %}">Diary</a></h1>
+      <p>Write freely. Every entry adds a point to your activity streak.</p>
+    </div>
+    <div class="today-pill {% if today_entry %}submitted{% endif %}">
+      <div class="pill-icon {% if today_entry %}done{% else %}pending{% endif %}">
+        <i class="bi bi-{% if today_entry %}check-circle-fill{% else %}pencil{% endif %}"></i>
+      </div>
+      <div>
+        <div class="pill-val">{% if today_entry %}Done{% else %}Pending{% endif %}</div>
+        <div class="pill-lbl">Today's Entry</div>
+      </div>
+      <div class="pill-divider"></div>
+      <div>
+        <div class="pill-val">{{ total_entries }}</div>
+        <div class="pill-lbl">Total Entries</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- DIARY ENTRY CARD -->
+  {% if today_entry %}
+
+  <div class="entry-card already-submitted">
+    <div class="card-top"></div>
+    <div class="card-header">
+      <div class="card-header-left">
+        <div class="diary-icon"><i class="bi bi-check-circle-fill"></i></div>
+        <div>
+          <div class="card-date">{{ today_entry.date }}</div>
+          <div class="card-day">Entry submitted · {{ today_entry.word_count }} words</div>
+        </div>
+      </div>
+      <span class="word-count">{{ today_entry.word_count }} words</span>
+    </div>
+    <div class="diary-readonly">{{ today_entry.content }}</div>
+    <div class="card-footer">
+      <div class="footer-left">
+        <i class="bi bi-calendar-check-fill"></i>
+        Submitted at {{ today_entry.created_at|time:"H:i" }}
+      </div>
+      <div class="submitted-badge">
+        <i class="bi bi-check-circle-fill"></i> Entry Saved · +1 Point
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+
+  <form method="POST" action="{% url 'diary:submit' %}">
+    {% csrf_token %}
+    <div class="entry-card" id="entryCard">
+      <div class="card-top"></div>
+      <div class="card-header">
+        <div class="card-header-left">
+          <div class="diary-icon"><i class="bi bi-journal-pen"></i></div>
+          <div>
+            <div class="card-date" id="cardDate"></div>
+            <div class="card-day" id="cardDay">Start writing your entry…</div>
+          </div>
+        </div>
+        <span class="word-count" id="wordCount">0 words</span>
+      </div>
+      <textarea
+        class="diary-textarea"
+        name="content"
+        id="diaryTextarea"
+        placeholder="What's on your mind today? Write freely — your thoughts, what you learned, how you felt, what you accomplished…"
+        required
+      ></textarea>
+      <div class="card-footer">
+        <div class="footer-left">
+          <i class="bi bi-info-circle"></i>
+          Press Enter for new lines · Tab for indent
+        </div>
+        <button type="submit" class="btn-submit">
+          <i class="bi bi-send-fill"></i> Submit Entry
+        </button>
+      </div>
+    </div>
+  </form>
+
+  {% endif %}
+
+  <!-- TIPS -->
+  <div class="tips-card">
+    <h4><i class="bi bi-lightbulb-fill"></i> Writing Prompts</h4>
+    <ul class="tips-list">
+      <li>What did you study or learn today?</li>
+      <li>What was the most challenging part of your day?</li>
+      <li>What are you proud of accomplishing today?</li>
+      <li>What will you do differently tomorrow?</li>
+      <li>How did you feel throughout the day?</li>
+    </ul>
+  </div>
+
+</div>
+
+<script>
+  const now = new Date();
+  const dateStr = now.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
+  const navStr  = now.toLocaleDateString('en-IN', {weekday:'short', day:'numeric', month:'short', year:'numeric'});
+
+  document.getElementById('navDate').textContent = navStr;
+  const cd = document.getElementById('cardDate');
+  const cdy = document.getElementById('cardDay');
+  if (cd)  cd.textContent  = dateStr;
+  if (cdy) cdy.textContent = "Today's entry";
+
+  const ta  = document.getElementById('diaryTextarea');
+  const wc  = document.getElementById('wordCount');
+  if (ta && wc) {
+    ta.addEventListener('input', () => {
+      const words = ta.value.trim().split(/\s+/).filter(w => w.length > 0).length;
+      wc.textContent = words + ' word' + (words !== 1 ? 's' : '');
+    });
+  }
+</script>
+</body>
+</html>

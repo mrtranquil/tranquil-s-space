@@ -1,3 +1,4 @@
+{%load static%}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -6,6 +7,7 @@
   <title>To-Do List</title>
   <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet"/>
+  <link href="{%static 'bootstrap/css/bootstrap.min.css' %}" rel="stylesheet" type="text/css"/>
   <style>
     :root {
       --primary:   #2563EB;
@@ -24,7 +26,7 @@
       --red-s:     #FEE2E2;
       --radius:    18px;
       --shadow:    0 2px 16px rgba(37,99,235,0.08);
-      --shadow-md: 0 6px 32px rgba(37,99,235,0.13);
+      --shadow-md: 0 8px 36px rgba(37,99,235,0.14);
     }
 
     *, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
@@ -32,14 +34,10 @@
 
     body {
       font-family:'Outfit', sans-serif;
-      background:var(--bg);
-      color:var(--text);
-      min-height:100vh;
+      background:var(--bg); color:var(--text); min-height:100vh;
     }
-
     body::before {
-      content:''; position:fixed; inset:0;
-      pointer-events:none; z-index:0; opacity:.5;
+      content:''; position:fixed; inset:0; pointer-events:none; z-index:0; opacity:.5;
       background-image:
         linear-gradient(var(--border-s) 1px, transparent 1px),
         linear-gradient(90deg, var(--border-s) 1px, transparent 1px);
@@ -48,211 +46,121 @@
 
     /* ── NAV ── */
     nav {
-      position:sticky; top:0; z-index:100;
-      height:64px;
-      background:rgba(255,255,255,.92);
-      backdrop-filter:blur(18px);
-      border-bottom:1.5px solid var(--border);
+      position:sticky; top:0; z-index:200;
+      height:64px; background:rgba(255,255,255,.92);
+      backdrop-filter:blur(18px); border-bottom:1.5px solid var(--border);
       display:flex; align-items:center; justify-content:space-between;
-      padding:0 2rem;
-      box-shadow:0 1px 14px rgba(37,99,235,.06);
+      padding:0 2rem; box-shadow:0 1px 14px rgba(37,99,235,.06);
     }
-    .brand {
-      display:flex; align-items:center; gap:9px;
-      font-size:1.1rem; font-weight:800; color:var(--text);
-      text-decoration:none; letter-spacing:-.3px;
-    }
-    .brand-icon {
-      width:34px; height:34px; border-radius:9px;
-      background:linear-gradient(135deg,#2563EB,#38BDF8);
-      display:flex; align-items:center; justify-content:center;
-      color:#fff; font-size:.95rem;
-    }
+    .brand { display:flex; align-items:center; gap:9px; font-size:1.1rem; font-weight:800; color:var(--text); text-decoration:none; letter-spacing:-.3px; }
+    .brand-icon { width:34px; height:34px; border-radius:9px; background:linear-gradient(135deg,#2563EB,#38BDF8); display:flex; align-items:center; justify-content:center; color:#fff; font-size:.95rem; }
     .brand em { color:var(--primary); font-style:normal; }
     .nav-right { display:flex; align-items:center; gap:10px; }
-    .nav-date {
-      font-size:.78rem; font-weight:600; color:var(--text-dim);
-      background:var(--p-xs); border:1px solid var(--border);
-      padding:5px 13px; border-radius:20px;
-    }
-    .nav-back {
-      display:flex; align-items:center; gap:5px;
-      font-size:.82rem; font-weight:700; color:var(--text-mid);
-      text-decoration:none; background:var(--bg);
-      border:1px solid var(--border); border-radius:20px;
-      padding:6px 14px; transition:color .15s, border-color .15s;
-    }
+    .nav-date { font-size:.78rem; font-weight:600; color:var(--text-dim); background:var(--p-xs); border:1px solid var(--border); padding:5px 13px; border-radius:20px; }
+    .nav-back { display:flex; align-items:center; gap:5px; font-size:.82rem; font-weight:700; color:var(--text-mid); text-decoration:none; background:var(--bg); border:1px solid var(--border); border-radius:20px; padding:6px 14px; transition:color .15s, border-color .15s; }
     .nav-back:hover { color:var(--primary); border-color:var(--primary); }
 
     /* ── WRAP ── */
-    .wrap {
-      position:relative; z-index:1;
-      max-width:780px; margin:0 auto;
-      padding:2.2rem 1.8rem 4rem;
-      display:flex; flex-direction:column; gap:1.6rem;
-    }
+    .wrap { position:relative; z-index:1; max-width:780px; margin:0 auto; padding:2.2rem 1.8rem 4rem; display:flex; flex-direction:column; gap:1.6rem; }
 
     /* ── PAGE HEADER ── */
-    .page-header {
-      display:flex; align-items:flex-start;
-      justify-content:space-between; gap:1rem; flex-wrap:wrap;
-    }
-    .page-header h1 {
-      font-size:1.65rem; font-weight:800;
-      line-height:1.15; letter-spacing:-.4px;
-    }
-    .page-header h1 span {
-      background:linear-gradient(130deg,#2563EB,#38BDF8);
-      -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-      background-clip:text;
-    }
+    .page-header { display:flex; align-items:flex-start; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
+    .page-header h1 { font-size:1.65rem; font-weight:800; line-height:1.15; letter-spacing:-.4px; }
+    .page-header h1 span { background:linear-gradient(130deg,#2563EB,#38BDF8); -webkit-background-clip:text; -webkit-text-fill-color:transparent; background-clip:text; }
     .page-header p { font-size:.88rem; color:var(--text-mid); margin-top:3px; }
-
-    .quota-pill {
-      display:flex; align-items:center; gap:14px;
-      background:var(--white); border:1.5px solid var(--border);
-      border-radius:14px; padding:10px 18px;
-      box-shadow:var(--shadow); flex-shrink:0;
-    }
+    .quota-pill { display:flex; align-items:center; gap:14px; background:var(--white); border:1.5px solid var(--border); border-radius:14px; padding:10px 18px; box-shadow:var(--shadow); flex-shrink:0; }
     .quota-num { font-size:1.5rem; font-weight:800; color:var(--primary); line-height:1; }
     .quota-lbl { font-size:.72rem; font-weight:600; color:var(--text-dim); }
     .q-divider { width:1.5px; height:34px; background:var(--border); }
 
     /* ── ADD BAR ── */
-    .add-bar {
-      background:var(--white);
-      border:1.5px solid var(--border);
-      border-radius:var(--radius);
-      padding:1rem 1.2rem;
-      display:flex; gap:8px; flex-wrap:wrap;
-      box-shadow:var(--shadow);
-    }
-    .add-bar input {
-      flex:1; min-width:180px;
-      border:1.5px solid var(--border); border-radius:10px;
-      padding:10px 14px; font-family:'Outfit',sans-serif;
-      font-size:.9rem; color:var(--text);
-      background:var(--bg); outline:none;
-      transition:border-color .15s, background .15s;
-    }
-    .add-bar input:focus { border-color:var(--primary); background:var(--white); }
+    .add-bar { background:var(--white); border:1.5px solid var(--border); border-radius:var(--radius); padding:1rem 1.2rem; display:flex; gap:8px; flex-wrap:wrap; box-shadow:var(--shadow); position:relative; }
+    .add-bar input[type="text"] { flex:1; min-width:180px; border:1.5px solid var(--border); border-radius:10px; padding:10px 14px; font-family:'Outfit',sans-serif; font-size:.9rem; color:var(--text); background:var(--bg); outline:none; transition:border-color .15s, background .15s; }
+    .add-bar input[type="text"]:focus { border-color:var(--primary); background:var(--white); }
     .add-bar input::placeholder { color:var(--text-dim); }
-    .add-bar select {
-      border:1.5px solid var(--border); border-radius:10px;
-      padding:10px 12px; font-family:'Outfit',sans-serif;
-      font-size:.87rem; color:var(--text-mid);
-      background:var(--bg); outline:none; cursor:pointer;
-    }
-    .add-bar select:focus { border-color:var(--primary); }
-    .btn-add {
-      background:var(--primary); color:#fff;
-      border:none; border-radius:10px;
-      padding:10px 22px; font-family:'Outfit',sans-serif;
-      font-size:.9rem; font-weight:700; cursor:pointer;
-      display:flex; align-items:center; gap:6px;
-      transition:background .15s, transform .12s; white-space:nowrap;
-    }
+    .mode-wrapper { position:relative; flex-shrink:0; }
+    .mode-btn { display:flex; align-items:center; gap:7px; border:1.5px solid var(--border); border-radius:10px; padding:10px 14px; font-family:'Outfit',sans-serif; font-size:.88rem; font-weight:600; color:var(--text-mid); background:var(--bg); cursor:pointer; transition:border-color .15s, background .15s; user-select:none; white-space:nowrap; }
+    .mode-btn:hover, .mode-btn.open { border-color:var(--primary); color:var(--primary); background:var(--p-xs); }
+    .mode-btn i.mode-icon { font-size:1rem; }
+    .mode-btn i.chevron { font-size:.75rem; transition:transform .2s; }
+    .mode-btn.open i.chevron { transform:rotate(180deg); }
+    .mode-dropdown { position:absolute; top:calc(100% + 6px); left:0; background:var(--white); border:1.5px solid var(--border); border-radius:12px; box-shadow:var(--shadow-md); min-width:180px; z-index:300; overflow:hidden; display:none; animation:dropIn .18s ease; }
+    .mode-dropdown.show { display:block; }
+    @keyframes dropIn { from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:translateY(0);} }
+    .mode-opt { display:flex; align-items:center; gap:10px; padding:11px 16px; cursor:pointer; font-size:.88rem; font-weight:600; color:var(--text-mid); transition:background .12s, color .12s; }
+    .mode-opt:hover { background:var(--p-xs); color:var(--primary); }
+    .mode-opt.active { background:var(--p-soft); color:var(--primary); }
+    .mode-opt i { font-size:1rem; width:18px; text-align:center; }
+    .mode-opt-desc { font-size:.72rem; color:var(--text-dim); font-weight:400; display:block; margin-top:1px; }
+    .mode-divider { height:1px; background:var(--border-s); margin:0 12px; }
+    .selected-date-badge { display:inline-flex; align-items:center; gap:6px; margin-top:6px; font-size:.78rem; font-weight:700; color:var(--primary); background:var(--p-soft); border:1px solid rgba(37,99,235,.25); padding:4px 12px; border-radius:20px; }
+    .btn-add { background:var(--primary); color:#fff; border:none; border-radius:10px; padding:10px 22px; font-family:'Outfit',sans-serif; font-size:.9rem; font-weight:700; cursor:pointer; display:flex; align-items:center; gap:6px; transition:background .15s, transform .12s; white-space:nowrap; }
     .btn-add:hover { background:#1D4ED8; transform:translateY(-1px); }
 
     /* ── SUMMARY BAR ── */
-    .summary-bar {
-      background:var(--white); border:1.5px solid var(--border);
-      border-radius:var(--radius); padding:1rem 1.4rem;
-      display:flex; gap:0; flex-wrap:wrap;
-      box-shadow:var(--shadow);
-    }
-    .sum-item {
-      flex:1; min-width:90px; text-align:center;
-      padding:.4rem .8rem;
-      border-right:1.5px solid var(--border-s);
-    }
+    .summary-bar { background:var(--white); border:1.5px solid var(--border); border-radius:var(--radius); padding:1rem 1.4rem; display:flex; gap:0; flex-wrap:wrap; box-shadow:var(--shadow); }
+    .sum-item { flex:1; min-width:90px; text-align:center; padding:.4rem .8rem; border-right:1.5px solid var(--border-s); }
     .sum-item:last-child { border-right:none; }
     .sum-val { font-size:1.45rem; font-weight:800; color:var(--primary); line-height:1; }
     .sum-lbl { font-size:.72rem; font-weight:600; color:var(--text-dim); margin-top:3px; }
 
-    /* ── DIVIDER ── */
-    .sec-divider {
-      display:flex; align-items:center; gap:10px;
-      font-size:.7rem; font-weight:800;
-      letter-spacing:1.3px; text-transform:uppercase;
-      color:var(--text-dim);
-    }
-    .sec-divider::before, .sec-divider::after {
-      content:''; flex:1; height:1.5px;
-      background:var(--border); border-radius:2px;
-    }
+    /* ── SECTION DIVIDER ── */
+    .sec-divider { display:flex; align-items:center; gap:10px; font-size:.7rem; font-weight:800; letter-spacing:1.3px; text-transform:uppercase; color:var(--text-dim); }
+    .sec-divider::before, .sec-divider::after { content:''; flex:1; height:1.5px; background:var(--border); border-radius:2px; }
 
     /* ── DAY BLOCK ── */
     .day-block { display:flex; flex-direction:column; gap:.75rem; }
-
-    .day-head {
-      display:flex; align-items:center;
-      justify-content:space-between; gap:.8rem; flex-wrap:wrap;
-    }
+    .day-head { display:flex; align-items:center; justify-content:space-between; gap:.8rem; flex-wrap:wrap; }
     .day-left { display:flex; align-items:center; gap:10px; }
-    .day-icon {
-      width:40px; height:40px; border-radius:12px;
-      display:flex; align-items:center; justify-content:center;
-      font-size:1.1rem; flex-shrink:0;
-    }
+    .day-icon { width:40px; height:40px; border-radius:12px; display:flex; align-items:center; justify-content:center; font-size:1.1rem; flex-shrink:0; }
     .di-blue   { background:#EFF6FF; color:#2563EB; }
     .di-orange { background:#FFFBEB; color:#D97706; }
     .di-violet { background:#F5F3FF; color:#7C3AED; }
-    .day-name  { font-size:1rem; font-weight:800; color:var(--text); }
-    .day-date  { font-size:.75rem; color:var(--text-dim); font-weight:500; }
-
+    .day-name { font-size:1rem; font-weight:800; color:var(--text); }
+    .day-date { font-size:.75rem; color:var(--text-dim); font-weight:500; }
     .day-right { display:flex; align-items:center; gap:10px; }
     .prog-wrap { display:flex; align-items:center; gap:7px; }
-    .prog-bg   {
-      width:90px; height:7px; border-radius:20px;
-      background:var(--border-s); overflow:hidden; border:1px solid var(--border);
-    }
+    .prog-bg { width:90px; height:7px; border-radius:20px; background:var(--border-s); overflow:hidden; border:1px solid var(--border); }
     .prog-fill { height:100%; border-radius:20px; transition:width .4s ease; }
-    .prog-txt  { font-size:.74rem; font-weight:700; color:var(--text-dim); white-space:nowrap; }
-    .carry-badge {
-      display:inline-flex; align-items:center; gap:4px;
-      font-size:.68rem; font-weight:800;
-      background:#FFF7ED; color:#C2410C;
-      border:1px solid #FED7AA;
-      padding:3px 9px; border-radius:20px;
-    }
-    .exceed-badge {
-      display:inline-flex; align-items:center; gap:4px;
-      font-size:.68rem; font-weight:800;
-      background:var(--green-s); color:var(--green);
-      border:1px solid #A7F3D0;
-      padding:3px 9px; border-radius:20px;
-    }
+    .prog-txt { font-size:.74rem; font-weight:700; color:var(--text-dim); white-space:nowrap; }
+    .carry-badge { display:inline-flex; align-items:center; gap:4px; font-size:.68rem; font-weight:800; background:#FFF7ED; color:#C2410C; border:1px solid #FED7AA; padding:3px 9px; border-radius:20px; }
+    .exceed-badge { display:inline-flex; align-items:center; gap:4px; font-size:.68rem; font-weight:800; background:var(--green-s); color:var(--green); border:1px solid #A7F3D0; padding:3px 9px; border-radius:20px; }
 
     /* ── TASK LIST ── */
     .task-list { display:flex; flex-direction:column; gap:7px; }
 
-    /* ── EMPTY ── */
-    .empty-state {
-      text-align:center; padding:2rem 1rem;
-      background:var(--white); border:1.5px dashed var(--border);
-      border-radius:14px; color:var(--text-dim); font-size:.87rem;
-    }
+    .empty-state { text-align:center; padding:2rem 1rem; background:var(--white); border:1.5px dashed var(--border); border-radius:14px; color:var(--text-dim); font-size:.87rem; }
     .empty-state i { font-size:2rem; display:block; margin-bottom:.5rem; opacity:.35; }
 
-    /* ── TASK CARD ── */
+    /* ═══════════════════════════════════════
+       TASK CARD — ACCORDION STYLE
+    ═══════════════════════════════════════ */
     .task-card {
       background:var(--white);
       border:1.5px solid var(--border);
-      border-radius:14px; overflow:hidden;
+      border-radius:14px;
+      overflow:hidden;
       box-shadow:var(--shadow);
-      transition:transform .18s, box-shadow .18s;
+      transition:box-shadow .2s, border-color .2s;
     }
-    .task-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-md); }
+    .task-card:hover { box-shadow:var(--shadow-md); }
+    .task-card.is-open { border-color:var(--primary); box-shadow:var(--shadow-md); }
 
+    /* top accent line */
     .task-card::before { content:''; display:block; height:3px; width:100%; }
     .task-card.s-pending::before { background:var(--border-s); }
     .task-card.s-done::before    { background:linear-gradient(90deg,#059669,#34D399); }
+    .task-card.s-pending.is-open::before { background:linear-gradient(90deg,#2563EB,#60A5FA); }
 
-    .task-inner {
+    /* ── TASK HEADER ROW (always visible, clickable to expand) ── */
+    .task-header {
       display:flex; align-items:center;
       gap:.9rem; padding:.9rem 1.1rem;
+      cursor:pointer;
+      user-select:none;
+      transition:background .12s;
     }
+    .task-header:hover { background:rgba(37,99,235,.025); }
 
     .task-icon {
       width:36px; height:36px; border-radius:9px;
@@ -262,58 +170,136 @@
     .s-pending .task-icon { background:var(--p-xs); color:var(--primary); border:1.5px solid var(--border); }
     .s-done    .task-icon { background:var(--green-s); color:var(--green); border:1.5px solid #A7F3D0; }
 
-    .task-body { flex:1; }
-    .task-text {
-      font-size:.92rem; font-weight:600; color:var(--text); line-height:1.3;
-    }
+    .task-body { flex:1; min-width:0; }
+    .task-text { font-size:.92rem; font-weight:700; color:var(--text); line-height:1.3; }
     .s-done .task-text { text-decoration:line-through; color:var(--text-dim); }
-
-    .task-meta {
-      display:flex; align-items:center; gap:7px;
-      margin-top:4px; flex-wrap:wrap;
-    }
+    .task-meta { display:flex; align-items:center; gap:7px; margin-top:4px; flex-wrap:wrap; }
     .task-time { font-size:.72rem; color:var(--text-dim); font-weight:500; }
 
-    .pill {
-      font-size:.67rem; font-weight:800; letter-spacing:.4px;
-      text-transform:uppercase; padding:2px 9px; border-radius:20px;
-    }
+    .pill { font-size:.67rem; font-weight:800; letter-spacing:.4px; text-transform:uppercase; padding:2px 9px; border-radius:20px; }
     .pill-pending { background:var(--p-xs);   color:var(--primary); border:1px solid var(--border); }
     .pill-done    { background:var(--green-s); color:var(--green);   border:1px solid #A7F3D0; }
-    .pill-carried {
-      background:#FFF7ED; color:#C2410C; border:1px solid #FED7AA;
-      font-size:.65rem; display:inline-flex; align-items:center; gap:3px;
-    }
-    .pill-over { background:var(--red-s); color:var(--red); border:1px solid #FCA5A5; }
+    .pill-carried { background:#FFF7ED; color:#C2410C; border:1px solid #FED7AA; font-size:.65rem; display:inline-flex; align-items:center; gap:3px; }
+    .pill-over    { background:var(--red-s); color:var(--red); border:1px solid #FCA5A5; }
+    .pill-cal     { background:#F0F9FF; color:#0369A1; border:1px solid #BAE6FD; display:inline-flex; align-items:center; gap:3px; }
 
-    .task-actions { display:flex; align-items:center; gap:6px; flex-shrink:0; }
+    /* right side of header */
+    .task-header-right { display:flex; align-items:center; gap:6px; flex-shrink:0; }
 
-    .finish-btn {
-      display:inline-flex; align-items:center; gap:5px;
-      font-size:.8rem; font-weight:700; font-family:'Outfit',sans-serif;
-      padding:7px 16px; border-radius:8px;
-      cursor:pointer; border:none;
-      transition:all .15s; white-space:nowrap;
+    /* expand chevron */
+    .expand-btn {
+      width:28px; height:28px; border-radius:7px;
+      background:var(--bg); border:1px solid var(--border);
+      display:flex; align-items:center; justify-content:center;
+      color:var(--text-dim); font-size:.8rem;
+      transition:transform .25s, background .15s, border-color .15s;
+      flex-shrink:0;
     }
-    .finish-btn.f-pending {
-      background:var(--primary); color:#fff;
-      box-shadow:0 3px 12px rgba(37,99,235,.22);
+    .task-card.is-open .expand-btn {
+      transform:rotate(180deg);
+      background:var(--p-xs); border-color:var(--primary); color:var(--primary);
     }
+
+    .finish-btn { display:inline-flex; align-items:center; gap:5px; font-size:.8rem; font-weight:700; font-family:'Outfit',sans-serif; padding:7px 14px; border-radius:8px; cursor:pointer; border:none; transition:all .15s; white-space:nowrap; }
+    .finish-btn.f-pending { background:var(--primary); color:#fff; box-shadow:0 3px 12px rgba(37,99,235,.22); }
     .finish-btn.f-pending:hover { background:#1D4ED8; transform:translateY(-1px); }
-    .finish-btn.f-done {
-      background:var(--green-s); color:var(--green);
-      border:1.5px solid #A7F3D0;
-    }
+    .finish-btn.f-done { background:var(--green-s); color:var(--green); border:1.5px solid #A7F3D0; }
     .finish-btn.f-done:hover { background:#BBF7D0; }
-
-    .del-btn {
-      width:32px; height:32px; border-radius:8px;
-      background:none; border:1px solid var(--border);
-      color:var(--text-dim); font-size:.88rem;
-      cursor:pointer; display:flex; align-items:center;
-      justify-content:center; transition:all .15s;
-    }
+    .del-btn { width:30px; height:30px; border-radius:8px; background:none; border:1px solid var(--border); color:var(--text-dim); font-size:.85rem; cursor:pointer; display:flex; align-items:center; justify-content:center; transition:all .15s; }
     .del-btn:hover { background:var(--red-s); color:var(--red); border-color:#FCA5A5; }
+
+    /* ══════════════════════════════════
+       EXPANDABLE BULLET PANEL
+    ══════════════════════════════════ */
+    .task-bullets {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(0.4,0,0.2,1),
+                  opacity 0.25s ease;
+      opacity: 0;
+    }
+    .task-card.is-open .task-bullets {
+      max-height: 600px;
+      opacity: 1;
+    }
+
+    .bullets-inner {
+      padding: .2rem 1.1rem 1.1rem 1.1rem;
+      border-top: 1px solid var(--border-s);
+    }
+
+    .bullets-label {
+      font-size: .68rem; font-weight: 800;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: var(--text-dim);
+      margin-bottom: .6rem;
+      margin-top: .7rem;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .bullets-label::after {
+      content:''; flex:1; height:1px; background:var(--border-s);
+    }
+
+    .bullet-list {
+      list-style: none;
+      display: flex; flex-direction: column; gap: 6px;
+    }
+
+    .bullet-item {
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 8px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border-s);
+      border-radius: 10px;
+      font-size: .86rem; color: var(--text-mid);
+      line-height: 1.5;
+      transition: background .12s, border-color .12s;
+    }
+    .bullet-item:hover { background: var(--p-xs); border-color: var(--border); }
+
+    .bullet-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: var(--primary); flex-shrink: 0; margin-top: 6px;
+    }
+    .s-done .bullet-dot { background: var(--green); }
+
+    .bullet-num {
+      font-size: .68rem; font-weight: 800;
+      color: var(--text-dim); flex-shrink: 0;
+      margin-top: 2px; min-width: 16px;
+    }
+
+    /* add bullet row */
+    .add-bullet-row {
+      display: flex; gap: 7px; margin-top: 8px;
+    }
+    .add-bullet-input {
+      flex: 1;
+      border: 1.5px solid var(--border); border-radius: 9px;
+      padding: 7px 12px; font-family: 'Outfit', sans-serif;
+      font-size: .84rem; color: var(--text);
+      background: var(--white); outline: none;
+      transition: border-color .15s;
+    }
+    .add-bullet-input:focus { border-color: var(--primary); }
+    .add-bullet-input::placeholder { color: var(--text-dim); }
+    .add-bullet-btn {
+      background: var(--p-soft); color: var(--primary);
+      border: 1.5px solid rgba(37,99,235,.25); border-radius: 9px;
+      padding: 7px 14px; font-family: 'Outfit', sans-serif;
+      font-size: .82rem; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; gap: 5px;
+      transition: background .15s;
+      white-space: nowrap;
+    }
+    .add-bullet-btn:hover { background: var(--p-soft); border-color: var(--primary); }
+
+    /* no bullets placeholder */
+    .no-bullets {
+      text-align: center; padding: .8rem;
+      font-size: .82rem; color: var(--text-dim);
+    }
+    .no-bullets i { margin-right: 5px; }
 
     /* ── RESPONSIVE ── */
     @media(max-width:580px){
@@ -322,6 +308,7 @@
       .prog-bg { width:60px; }
       .sum-item { border-right:none; border-bottom:1px solid var(--border-s); }
       .sum-item:last-child { border-bottom:none; }
+      .finish-btn .btn-label { display:none; }
     }
   </style>
 </head>
@@ -330,12 +317,12 @@
 <!-- NAV -->
 <nav>
   <a class="brand" href="#">
-    <div class="brand-icon"><i class="bi bi-check2-square"></i></div>
-    My<em>Study</em>
+    <div class="brand-icon"><i class="bi bi-journal-bookmark-fill"></i></div>
+     <em>Tranquil's</em> Space
   </a>
   <div class="nav-right">
     <span class="nav-date">Mon, 16 Mar 2026</span>
-    <a class="nav-back" href="#"><i class="bi bi-arrow-left"></i> Home</a>
+    <a class="nav-back" href="{% url 'home' %}"><i class="bi bi-arrow-left"></i> Home</a>
   </div>
 </nav>
 
@@ -344,39 +331,68 @@
   <!-- PAGE HEADER -->
   <div class="page-header">
     <div>
-      <h1>To-Do <span>List</span></h1>
+      <h1>To-Do <span><a class="text-decoration-none" href="{% url 'todo:history' %}">List</a></span></h1>
       <p>2 tasks per day quota — extra tasks carry forward automatically.</p>
     </div>
     <div class="quota-pill">
       <div>
-        <div class="quota-num">2</div>
-        <div class="quota-lbl">done today</div>
+        <div class="quota-num">{{todaycompletedtaskscount}}</div>
+        <div class="quota-lbl">today completed</div>
       </div>
       <div class="q-divider"></div>
       <div>
-        <div class="quota-num" style="color:var(--text-mid)">2</div>
-        <div class="quota-lbl">daily quota</div>
+        <div class="quota-num" style="color:var(--text-mid)">{{todaytasksbydate|length}}</div>
+        <div class="quota-lbl">today quota</div>
       </div>
     </div>
   </div>
 
   <!-- ADD BAR -->
-  <div class="add-bar">
-    <input type="text" placeholder="Add a new task…"/>
-    <select>
-      <option>Today</option>
-      <option>Tomorrow</option>
-      <option>Day After</option>
-    </select>
-    <button class="btn-add"><i class="bi bi-plus-lg"></i> Add</button>
+  <form method="POST" action="{% url 'todo:addtask' %}">
+    {% csrf_token %}
+    <div class="add-bar">
+      <input name="tasktitle" type="text" placeholder="Add a new task…"/>
+      <input type="hidden" name="taskmode" id="taskModeInput" value="queued">
+      <div class="mode-wrapper">
+        <div class="mode-btn" id="modeBtn" onclick="toggleModeDropdown()">
+          <i class="bi bi-stack mode-icon" id="modeIcon"></i>
+          <span id="modeLabel">Queued</span>
+          <i class="bi bi-chevron-down chevron" id="modeChevron"></i>
+        </div>
+        <div class="mode-dropdown" id="modeDropdown">
+          <div class="mode-opt active" id="optQueued" onclick="selectMode('queued')">
+            <i class="bi bi-stack"></i>
+            <div><div>Queued</div><span class="mode-opt-desc">Goes to end of your task list</span></div>
+          </div>
+          <div class="mode-divider"></div>
+          <div class="mode-opt" id="optCalendar" onclick="selectMode('calendar')">
+            <i class="bi bi-calendar3"></i>
+            <div><div>Calendar</div><span class="mode-opt-desc">Pick a specific date</span></div>
+          </div>
+        </div>
+      </div>
+      <input name="taskplandate" type="date" id="calendarInput" style="display:none;
+        border:1.5px solid var(--primary); border-radius:10px;
+        padding:10px 12px; font-family:'Outfit',sans-serif; font-size:.88rem;
+        color:var(--text); background:var(--p-xs); outline:none; cursor:pointer;
+        flex-shrink:0;" onchange="updateDateBadge()"/>
+      <button type="submit" class="btn-add"><i class="bi bi-plus-lg"></i> Add</button>
+    </div>
+  </form>
+
+  <div id="dateBadgeWrap" style="display:none; margin-top:-0.8rem;">
+    <span class="selected-date-badge">
+      <i class="bi bi-calendar-check"></i>
+      <span id="dateBadgeText">No date selected</span>
+    </span>
   </div>
 
   <!-- SUMMARY BAR -->
   <div class="summary-bar">
-    <div class="sum-item"><div class="sum-val">3</div><div class="sum-lbl">Today's Tasks</div></div>
-    <div class="sum-item"><div class="sum-val">2</div><div class="sum-lbl">Completed</div></div>
-    <div class="sum-item"><div class="sum-val">1</div><div class="sum-lbl">Carried Forward</div></div>
-    <div class="sum-item"><div class="sum-val">3</div><div class="sum-lbl">Tomorrow's Tasks</div></div>
+    <div class="sum-item"><div class="sum-val">{{todaytasksbydate|length}}</div><div class="sum-lbl">Today's Tasks</div></div>
+    <div class="sum-item"><div class="sum-val">{{todaycompletedtaskscount}}</div><div class="sum-lbl">Completed</div></div>
+    <div class="sum-item"><div class="sum-val">{{delayedtaskscount}}</div><div class="sum-lbl">Tasks Delayed</div></div>
+    <div class="sum-item"><div class="sum-val">{{totalcompletedtasks}}</div><div class="sum-lbl">Total Completed</div></div>
   </div>
 
   <!-- ══════════════════════ TODAY ══════════════════════ -->
@@ -388,75 +404,108 @@
         <div class="day-icon di-blue"><i class="bi bi-sun"></i></div>
         <div>
           <div class="day-name">Today</div>
-          <div class="day-date">Mon, 16 Mar 2026 · 3 tasks</div>
+          <div class="day-date">{{todaytasksbydate.0.planned_date}} · {{todaytasksbydate|length}} tasks</div>
         </div>
       </div>
       <div class="day-right">
-        <span class="exceed-badge"><i class="bi bi-trophy-fill"></i> Quota exceeded!</span>
+        {% if todaycarriedcount %}<span class="carry-badge"><i class="bi bi-arrow-down-circle-fill"></i> {{todaycarriedcount}} carried in</span>{% endif %}
+        {% if todaytasksbydate and todaycompletedtaskscount == todaytasksbydate|length %}<span class="exceed-badge"><i class="bi bi-trophy-fill"></i> All done!</span>{% endif %}
         <div class="prog-wrap">
-          <div class="prog-bg"><div class="prog-fill" style="width:67%;background:#2563EB;"></div></div>
-          <span class="prog-txt">2/3</span>
+          <div class="prog-bg"><div class="prog-fill" style="width:{{todayprogress}}%;background:#2563EB;"></div></div>
+          <span class="prog-txt">{{todaycompletedtaskscount}}/{{todaytasksbydate|length}}</span>
         </div>
       </div>
     </div>
 
     <div class="task-list">
+      {% for task in todaytasksbydate %}
 
-      <!-- Task 1 — done -->
-      <div class="task-card s-done">
-        <div class="task-inner">
-          <div class="task-icon"><i class="bi bi-check-circle-fill"></i></div>
-          <div class="task-body">
-            <div class="task-text">Complete Chapter 5 notes</div>
-            <div class="task-meta">
-              <span class="task-time">08:30</span>
-              <span class="pill pill-done">Completed</span>
+        {% if task.completed_status %}
+        <!-- DONE TASK -->
+        <div class="task-card s-done" id="card-{{task.id}}">
+          <div class="task-header" onclick="toggleTask('card-{{task.id}}')">
+            <div class="task-icon"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="task-body">
+              <div class="task-text">{{task.title}}</div>
+              <div class="task-meta">
+                <span class="pill pill-done">Completed</span>
+                {% if task.carry_forward_status %}<span class="pill pill-carried"><i class="bi bi-arrow-return-right"></i> Carried</span>{% endif %}
+              </div>
+            </div>
+            <div class="task-header-right">
+              <button class="finish-btn f-done" onclick="event.stopPropagation()"><i class="bi bi-check-circle-fill"></i> <span class="btn-label">Completed</span></button>
+              <form method="POST" action="{% url 'todo:delete' task.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button></form>
+              <div class="expand-btn"><i class="bi bi-chevron-down"></i></div>
             </div>
           </div>
-          <div class="task-actions">
-            <button class="finish-btn f-done"><i class="bi bi-check-circle-fill"></i> Completed</button>
-            <button class="del-btn"><i class="bi bi-trash3"></i></button>
-          </div>
-        </div>
-      </div>
+          <!-- BULLETS PANEL -->
+          <div class="task-bullets">
+            <div class="bullets-inner">
+              <div class="bullets-label"><i class="bi bi-list-ul"></i> Sub-points</div>
+              <ul class="bullet-list">
+                
+                 {% for bullet in task.bullets.all %}
+                <li class="bullet-item "><div class="d-flex justify-content-between col-12"><span class="d-flex justify-content-between align-items-center "><span class="bullet-num me-3 text-primary">{{forloop.counter}}</span>{{bullet.text}}</span><form method="POST" action="{% url 'todo:deletebullet' bullet.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button></form></div></li>
+                 {% empty %}
+      <div class="empty-state"><i class="bi bi-inbox"></i>No sub points</div>
+                
 
-      <!-- Task 2 — done -->
-      <div class="task-card s-done">
-        <div class="task-inner">
-          <div class="task-icon"><i class="bi bi-check-circle-fill"></i></div>
-          <div class="task-body">
-            <div class="task-text">Solve 10 math problems</div>
-            <div class="task-meta">
-              <span class="task-time">09:15</span>
-              <span class="pill pill-done">Completed</span>
+                
+                {%endfor%}
+              </ul>
+              <form class="add-bullet-row" method="POST" action="{% url 'todo:addbullet' task.id %}" onclick="event.stopPropagation()">
+                {% csrf_token %}
+                <input class="add-bullet-input" type="text" name="bullet_text" placeholder="Add a sub-point…"/>
+                <button type="submit" class="add-bullet-btn"><i class="bi bi-plus-lg"></i> Add</button>
+              </form>
             </div>
           </div>
-          <div class="task-actions">
-            <button class="finish-btn f-done"><i class="bi bi-check-circle-fill"></i> Completed</button>
-            <button class="del-btn"><i class="bi bi-trash3"></i></button>
-          </div>
         </div>
-      </div>
 
-      <!-- Task 3 — pending, beyond quota -->
-      <div class="task-card s-pending">
-        <div class="task-inner">
-          <div class="task-icon"><i class="bi bi-circle"></i></div>
-          <div class="task-body">
-            <div class="task-text">Read English essay and summarise</div>
-            <div class="task-meta">
-              <span class="task-time">10:00</span>
-              <span class="pill pill-pending">Pending</span>
-              <span class="pill pill-over">Beyond quota</span>
+        {% else %}
+        <!-- PENDING TASK -->
+        <div class="task-card s-pending {% if task.carry_forward_status %}cf{% endif %}" id="card-{{task.id}}">
+          <div class="task-header" onclick="toggleTask('card-{{task.id}}')">
+            <div class="task-icon"><i class="bi bi-circle"></i></div>
+            <div class="task-body">
+              <div class="task-text">{{task.title}}</div>
+              <div class="task-meta">
+                <span class="pill pill-pending">Pending</span>
+                {% if task.carry_forward_status %}<span class="pill pill-carried"><i class="bi bi-arrow-return-right"></i> Carried</span>{% endif %}
+              </div>
+            </div>
+            <div class="task-header-right">
+              <form method="POST" action="{% url 'todo:completetask' task.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button class="finish-btn f-pending"><i class="bi bi-check-lg"></i> <span class="btn-label">Finish</span></button></form>
+              <form method="POST" action="{% url 'todo:delete' task.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button></form>
+              <div class="expand-btn"><i class="bi bi-chevron-down"></i></div>
             </div>
           </div>
-          <div class="task-actions">
-            <button class="finish-btn f-pending"><i class="bi bi-check-lg"></i> Finish</button>
-            <button class="del-btn"><i class="bi bi-trash3"></i></button>
+          <!-- BULLETS PANEL -->
+          <div class="task-bullets">
+            <div class="bullets-inner">
+              <div class="bullets-label"><i class="bi bi-list-ul"></i> Sub-points</div>
+              <ul class="bullet-list">
+                 {% for bullet in task.bullets.all %}
+                <li class="bullet-item "><div class="d-flex justify-content-between col-12"><span class="d-flex justify-content-between align-items-center "><span class="bullet-num me-3 text-primary">{{forloop.counter}}</span>{{bullet.text}}</span><form method="POST" action="{% url 'todo:deletebullet' bullet.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button></form></div></li>
+                 {% empty %}
+      <div class="empty-state"><i class="bi bi-inbox"></i>No sub points</div>
+                
+                
+                {%endfor%}
+              </ul>
+              <form class="add-bullet-row" method="POST" action="{% url 'todo:addbullet' task.id %}" onclick="event.stopPropagation()">
+                {% csrf_token %}
+                <input class="add-bullet-input" type="text" name="bullet_text" placeholder="Add a sub-point…"/>
+                <button type="submit" class="add-bullet-btn"><i class="bi bi-plus-lg"></i> Add</button>
+              </form>
+            </div>
           </div>
         </div>
-      </div>
+        {% endif %}
 
+      {% empty %}
+      <div class="empty-state"><i class="bi bi-inbox"></i>No tasks scheduled for today.</div>
+      {% endfor %}
     </div>
   </div>
 
@@ -469,75 +518,98 @@
         <div class="day-icon di-orange"><i class="bi bi-calendar-event"></i></div>
         <div>
           <div class="day-name">Tomorrow</div>
-          <div class="day-date">Tue, 17 Mar 2026 · 3 tasks</div>
+          <div class="day-date">{{tomorrowtasksbydate.0.planned_date}} · {{tomorrowtasksbydate|length}} tasks</div>
         </div>
       </div>
       <div class="day-right">
-        <span class="carry-badge"><i class="bi bi-arrow-down-circle-fill"></i> 1 carried in</span>
+        {% if tomorrowtasksbydate and tomorrowcompletedtaskscount == tomorrowtasksbydate|length %}<span class="exceed-badge"><i class="bi bi-trophy-fill"></i> All done!</span>{% endif %}
         <div class="prog-wrap">
-          <div class="prog-bg"><div class="prog-fill" style="width:0%;background:#D97706;"></div></div>
-          <span class="prog-txt">0/3</span>
+          <div class="prog-bg"><div class="prog-fill" style="width:{{tomorrowprogress}}%;background:#D97706;"></div></div>
+          <span class="prog-txt">{{tomorrowcompletedtaskscount}}/{{tomorrowtasksbydate|length}}</span>
         </div>
       </div>
     </div>
 
     <div class="task-list">
-
-      <!-- Carried forward task -->
-      <div class="task-card s-pending">
-        <div class="task-inner">
-          <div class="task-icon"><i class="bi bi-circle"></i></div>
-          <div class="task-body">
-            <div class="task-text">Read English essay and summarise</div>
-            <div class="task-meta">
-              <span class="task-time">10:00</span>
-              <span class="pill pill-pending">Pending</span>
-              <span class="pill pill-carried"><i class="bi bi-arrow-return-right"></i> Carried</span>
+      {% for task in tomorrowtasksbydate %}
+        {% if task.completed_status %}
+        <div class="task-card s-done" id="card-{{task.id}}">
+          <div class="task-header" onclick="toggleTask('card-{{task.id}}')">
+            <div class="task-icon"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="task-body">
+              <div class="task-text">{{task.title}}</div>
+              <div class="task-meta">
+                <span class="pill pill-done">Completed</span>
+                {% if task.carry_forward_status %}<span class="pill pill-carried"><i class="bi bi-arrow-return-right"></i> Carried</span>{% endif %}
+              </div>
+            </div>
+            <div class="task-header-right">
+              <button class="finish-btn f-done" onclick="event.stopPropagation()"><i class="bi bi-check-circle-fill"></i> <span class="btn-label">Completed</span></button>
+              <form method="POST" action="{% url 'todo:delete' task.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button></form>
+              <div class="expand-btn"><i class="bi bi-chevron-down"></i></div>
             </div>
           </div>
-          <div class="task-actions">
-            <button class="finish-btn f-pending"><i class="bi bi-check-lg"></i> Finish</button>
-            <button class="del-btn"><i class="bi bi-trash3"></i></button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Normal task 1 -->
-      <div class="task-card s-pending">
-        <div class="task-inner">
-          <div class="task-icon"><i class="bi bi-circle"></i></div>
-          <div class="task-body">
-            <div class="task-text">Revise Physics — Motion chapter</div>
-            <div class="task-meta">
-              <span class="task-time">Added today</span>
-              <span class="pill pill-pending">Pending</span>
+          <div class="task-bullets">
+            <div class="bullets-inner">
+              <div class="bullets-label"><i class="bi bi-list-ul"></i> Sub-points</div>
+              <ul class="bullet-list">
+                 {% for bullet in task.bullets.all %}
+                <li class="bullet-item "><div class="d-flex justify-content-between col-12"><span class="d-flex justify-content-between align-items-center "><span class="bullet-num me-3 text-primary">{{forloop.counter}}</span>{{bullet.text}}</span><form method="POST" action="{% url 'todo:deletebullet' bullet.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button></form></div></li>
+                 {% empty %}
+      <div class="empty-state"><i class="bi bi-inbox"></i>No sub points</div>
+                
+                
+                {%endfor%}
+              </ul>
+              <form class="add-bullet-row" method="POST" action="{% url 'todo:addbullet' task.id %}" onclick="event.stopPropagation()">
+                {% csrf_token %}
+                <input class="add-bullet-input" type="text" name="bullet_text" placeholder="Add a sub-point…"/>
+                <button type="submit" class="add-bullet-btn"><i class="bi bi-plus-lg"></i> Add</button>
+              </form>
             </div>
           </div>
-          <div class="task-actions">
-            <button class="finish-btn f-pending"><i class="bi bi-check-lg"></i> Finish</button>
-            <button class="del-btn"><i class="bi bi-trash3"></i></button>
-          </div>
         </div>
-      </div>
-
-      <!-- Normal task 2 -->
-      <div class="task-card s-pending">
-        <div class="task-inner">
-          <div class="task-icon"><i class="bi bi-circle"></i></div>
-          <div class="task-body">
-            <div class="task-text">Write short notes on World War II</div>
-            <div class="task-meta">
-              <span class="task-time">Added today</span>
-              <span class="pill pill-pending">Pending</span>
+        {% else %}
+        <div class="task-card s-pending" id="card-{{task.id}}">
+          <div class="task-header" onclick="toggleTask('card-{{task.id}}')">
+            <div class="task-icon"><i class="bi bi-circle"></i></div>
+            <div class="task-body">
+              <div class="task-text">{{task.title}}</div>
+              <div class="task-meta">
+                <span class="pill pill-pending">Pending</span>
+                {% if task.carry_forward_status %}<span class="pill pill-carried"><i class="bi bi-arrow-return-right"></i> Carried</span>{% endif %}
+              </div>
+            </div>
+            <div class="task-header-right">
+              <form method="POST" action="{% url 'todo:completetask' task.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button class="finish-btn f-pending"><i class="bi bi-check-lg"></i> <span class="btn-label">Finish</span></button></form>
+              <form method="POST" action="{% url 'todo:delete' task.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button></form>
+              <div class="expand-btn"><i class="bi bi-chevron-down"></i></div>
             </div>
           </div>
-          <div class="task-actions">
-            <button class="finish-btn f-pending"><i class="bi bi-check-lg"></i> Finish</button>
-            <button class="del-btn"><i class="bi bi-trash3"></i></button>
+          <div class="task-bullets">
+            <div class="bullets-inner">
+              <div class="bullets-label"><i class="bi bi-list-ul"></i> Sub-points</div>
+              <ul class="bullet-list">
+                 {% for bullet in task.bullets.all %}
+                <li class="bullet-item "><div class="d-flex justify-content-between col-12"><span class="d-flex justify-content-between align-items-center "><span class="bullet-num me-3 text-primary">{{forloop.counter}}</span>{{bullet.text}}</span><form method="POST" action="{% url 'todo:deletebullet' bullet.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button></form></div></li>
+                 {% empty %}
+      <div class="empty-state"><i class="bi bi-inbox"></i>No sub points</div>
+                
+                
+                {%endfor%}
+              </ul>
+              <form class="add-bullet-row" method="POST" action="{% url 'todo:addbullet' task.id %}" onclick="event.stopPropagation()">
+                {% csrf_token %}
+                <input class="add-bullet-input" type="text" name="bullet_text" placeholder="Add a sub-point…"/>
+                <button type="submit" class="add-bullet-btn"><i class="bi bi-plus-lg"></i> Add</button>
+              </form>
+            </div>
           </div>
         </div>
-      </div>
-
+        {% endif %}
+      {% empty %}
+      <div class="empty-state"><i class="bi bi-calendar-check"></i>No tasks scheduled for tomorrow.</div>
+      {% endfor %}
     </div>
   </div>
 
@@ -550,39 +622,165 @@
         <div class="day-icon di-violet"><i class="bi bi-calendar2-plus"></i></div>
         <div>
           <div class="day-name">Day After Tomorrow</div>
-          <div class="day-date">Wed, 18 Mar 2026 · 1 task</div>
+          <div class="day-date">{{dayaftertomorrowtasksbydate.0.planned_date}} · {{dayaftertomorrowtasksbydate|length}} tasks</div>
         </div>
       </div>
       <div class="day-right">
+        {% if dayaftertomorrowtasksbydate and dayaftertomorrowcompletedtaskscount == dayaftertomorrowtasksbydate|length %}<span class="exceed-badge"><i class="bi bi-trophy-fill"></i> All done!</span>{% endif %}
         <div class="prog-wrap">
-          <div class="prog-bg"><div class="prog-fill" style="width:0%;background:#7C3AED;"></div></div>
-          <span class="prog-txt">0/1</span>
+          <div class="prog-bg"><div class="prog-fill" style="width:{{dayaftertomorrowprogress}}%;background:#7C3AED;"></div></div>
+          <span class="prog-txt">{{dayaftertomorrowcompletedtaskscount}}/{{dayaftertomorrowtasksbydate|length}}</span>
         </div>
       </div>
     </div>
 
     <div class="task-list">
-
-      <div class="task-card s-pending">
-        <div class="task-inner">
-          <div class="task-icon"><i class="bi bi-circle"></i></div>
-          <div class="task-body">
-            <div class="task-text">Practice past paper questions</div>
-            <div class="task-meta">
-              <span class="task-time">Added today</span>
-              <span class="pill pill-pending">Pending</span>
+      {% for task in dayaftertomorrowtasksbydate %}
+        {% if task.completed_status %}
+        <div class="task-card s-done" id="card-{{task.id}}">
+          <div class="task-header" onclick="toggleTask('card-{{task.id}}')">
+            <div class="task-icon"><i class="bi bi-check-circle-fill"></i></div>
+            <div class="task-body">
+              <div class="task-text">{{task.title}}</div>
+              <div class="task-meta">
+                <span class="pill pill-done">Completed</span>
+                {% if task.carry_forward_status %}<span class="pill pill-carried"><i class="bi bi-arrow-return-right"></i> Carried</span>{% endif %}
+              </div>
+            </div>
+            <div class="task-header-right">
+              <button class="finish-btn f-done" onclick="event.stopPropagation()"><i class="bi bi-check-circle-fill"></i> <span class="btn-label">Completed</span></button>
+              <form method="POST" action="{% url 'todo:delete' task.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button></form>
+              <div class="expand-btn"><i class="bi bi-chevron-down"></i></div>
             </div>
           </div>
-          <div class="task-actions">
-            <button class="finish-btn f-pending"><i class="bi bi-check-lg"></i> Finish</button>
-            <button class="del-btn"><i class="bi bi-trash3"></i></button>
+          <div class="task-bullets">
+            <div class="bullets-inner">
+              <div class="bullets-label"><i class="bi bi-list-ul"></i> Sub-points</div>
+              <ul class="bullet-list">
+                 {% for bullet in task.bullets.all %}
+                <li class="bullet-item "><div class="d-flex justify-content-between col-12"><span class="d-flex justify-content-between align-items-center "><span class="bullet-num me-3 text-primary">{{forloop.counter}}</span>{{bullet.text}}</span><form method="POST" action="{% url 'todo:deletebullet' bullet.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button></form></div></li>
+                 {% empty %}
+      <div class="empty-state"><i class="bi bi-inbox"></i>No sub points</div>
+                
+                
+                {%endfor%}
+              </ul>
+              <form class="add-bullet-row" method="POST" action="{% url 'todo:addbullet' task.id %}" onclick="event.stopPropagation()">
+                {% csrf_token %}
+                <input class="add-bullet-input" type="text" name="bullet_text" placeholder="Add a sub-point…"/>
+                <button type="submit" class="add-bullet-btn"><i class="bi bi-plus-lg"></i> Add</button>
+              </form>
+            </div>
           </div>
         </div>
-      </div>
-
+        {% else %}
+        <div class="task-card s-pending" id="card-{{task.id}}">
+          <div class="task-header" onclick="toggleTask('card-{{task.id}}')">
+            <div class="task-icon"><i class="bi bi-circle"></i></div>
+            <div class="task-body">
+              <div class="task-text">{{task.title}}</div>
+              <div class="task-meta">
+                <span class="pill pill-pending">Pending</span>
+                {% if task.carry_forward_status %}<span class="pill pill-carried"><i class="bi bi-arrow-return-right"></i> Carried</span>{% endif %}
+              </div>
+            </div>
+            <div class="task-header-right">
+              <form method="POST" action="{% url 'todo:completetask' task.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button class="finish-btn f-pending"><i class="bi bi-check-lg"></i> <span class="btn-label">Finish</span></button></form>
+              <form method="POST" action="{% url 'todo:delete' task.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button></form>
+              <div class="expand-btn"><i class="bi bi-chevron-down"></i></div>
+            </div>
+          </div>
+          <div class="task-bullets">
+            <div class="bullets-inner">
+              <div class="bullets-label"><i class="bi bi-list-ul"></i> Sub-points</div>
+              <ul class="bullet-list">
+                 {% for bullet in task.bullets.all %}
+                <li class="bullet-item "><div class="d-flex justify-content-between col-12"><span class="d-flex justify-content-between align-items-center "><span class="bullet-num me-3 text-primary">{{forloop.counter}}</span>{{bullet.text}}</span><form method="POST" action="{% url 'todo:deletebullet' bullet.id %}" onclick="event.stopPropagation()">{% csrf_token %}<button type="submit" class="del-btn"><i class="bi bi-trash3"></i></button></form></div></li>
+                 {% empty %}
+      <div class="empty-state"><i class="bi bi-inbox"></i>No sub points</div>
+                
+                
+                {%endfor%}
+              </ul>
+              <form class="add-bullet-row" method="POST" action="{% url 'todo:addbullet' task.id %}" onclick="event.stopPropagation()">
+                {% csrf_token %}
+                <input class="add-bullet-input" type="text" name="bullet_text" placeholder="Add a sub-point…"/>
+                <button type="submit" class="add-bullet-btn"><i class="bi bi-plus-lg"></i> Add</button>
+              </form>
+            </div>
+          </div>
+        </div>
+        {% endif %}
+      {% empty %}
+      <div class="empty-state"><i class="bi bi-calendar2"></i>No tasks scheduled for day after tomorrow.</div>
+      {% endfor %}
     </div>
   </div>
 
-</div>
+</div><!-- /wrap -->
+
+<script>
+  /* ── ACCORDION TOGGLE ── */
+  function toggleTask(cardId) {
+    const card = document.getElementById(cardId);
+    card.classList.toggle('is-open');
+  }
+
+  /* ── MODE DROPDOWN ── */
+  let currentMode = 'queued';
+
+  function toggleModeDropdown() {
+    const dropdown = document.getElementById('modeDropdown');
+    const btn      = document.getElementById('modeBtn');
+    const isOpen   = dropdown.classList.contains('show');
+    dropdown.classList.toggle('show');
+    btn.classList.toggle('open', !isOpen);
+  }
+
+  function selectMode(mode) {
+    document.getElementById('taskModeInput').value = mode;
+    document.getElementById('optQueued').classList.toggle('active', mode === 'queued');
+    document.getElementById('optCalendar').classList.toggle('active', mode === 'calendar');
+    const icons  = { queued:'bi-stack', calendar:'bi-calendar3' };
+    const labels = { queued:'Queued',   calendar:'Calendar' };
+    document.getElementById('modeIcon').className  = 'bi ' + icons[mode] + ' mode-icon';
+    document.getElementById('modeLabel').textContent = labels[mode];
+    const calInput  = document.getElementById('calendarInput');
+    const badgeWrap = document.getElementById('dateBadgeWrap');
+    if (mode === 'calendar') {
+      calInput.style.display = 'block';
+      calInput.showPicker ? calInput.showPicker() : calInput.click();
+      badgeWrap.style.display = 'block';
+      updateDateBadge();
+    } else {
+      calInput.style.display = 'none';
+      badgeWrap.style.display = 'none';
+      calInput.value = '';
+    }
+    closeDropdown();
+  }
+
+  function closeDropdown() {
+    document.getElementById('modeDropdown').classList.remove('show');
+    document.getElementById('modeBtn').classList.remove('open');
+  }
+
+  function updateDateBadge() {
+    const val = document.getElementById('calendarInput').value;
+    const badgeText = document.getElementById('dateBadgeText');
+    if (val) {
+      const d = new Date(val + 'T00:00:00');
+      badgeText.textContent = 'Scheduled for: ' +
+        d.toLocaleDateString('en-IN', { weekday:'short', day:'numeric', month:'short', year:'numeric' });
+    } else {
+      badgeText.textContent = 'No date selected';
+    }
+  }
+
+  document.addEventListener('click', function(e) {
+    const wrapper = document.querySelector('.mode-wrapper');
+    if (wrapper && !wrapper.contains(e.target)) closeDropdown();
+  });
+</script>
 </body>
 </html>
